@@ -24,6 +24,7 @@ type CatalogManifestProductsInner struct {
 	Key string `json:"key"`
 	Name string `json:"name"`
 	Description NullableString `json:"description,omitempty"`
+	Legal *CatalogManifestProductsInnerLegal `json:"legal,omitempty"`
 	Meters []CatalogManifestProductsInnerMetersInner `json:"meters,omitempty"`
 	Features []CatalogManifestProductsInnerFeaturesInner `json:"features,omitempty"`
 	Plans []CatalogManifestProductsInnerPlansInner `json:"plans,omitempty"`
@@ -140,6 +141,38 @@ func (o *CatalogManifestProductsInner) UnsetDescription() {
 	o.Description.Unset()
 }
 
+// GetLegal returns the Legal field value if set, zero value otherwise.
+func (o *CatalogManifestProductsInner) GetLegal() CatalogManifestProductsInnerLegal {
+	if o == nil || IsNil(o.Legal) {
+		var ret CatalogManifestProductsInnerLegal
+		return ret
+	}
+	return *o.Legal
+}
+
+// GetLegalOk returns a tuple with the Legal field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CatalogManifestProductsInner) GetLegalOk() (*CatalogManifestProductsInnerLegal, bool) {
+	if o == nil || IsNil(o.Legal) {
+		return nil, false
+	}
+	return o.Legal, true
+}
+
+// HasLegal returns a boolean if a field has been set.
+func (o *CatalogManifestProductsInner) HasLegal() bool {
+	if o != nil && !IsNil(o.Legal) {
+		return true
+	}
+
+	return false
+}
+
+// SetLegal gets a reference to the given CatalogManifestProductsInnerLegal and assigns it to the Legal field.
+func (o *CatalogManifestProductsInner) SetLegal(v CatalogManifestProductsInnerLegal) {
+	o.Legal = &v
+}
+
 // GetMeters returns the Meters field value if set, zero value otherwise.
 func (o *CatalogManifestProductsInner) GetMeters() []CatalogManifestProductsInnerMetersInner {
 	if o == nil || IsNil(o.Meters) {
@@ -250,6 +283,9 @@ func (o CatalogManifestProductsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name
 	if o.Description.IsSet() {
 		toSerialize["description"] = o.Description.Get()
+	}
+	if !IsNil(o.Legal) {
+		toSerialize["legal"] = o.Legal
 	}
 	if !IsNil(o.Meters) {
 		toSerialize["meters"] = o.Meters

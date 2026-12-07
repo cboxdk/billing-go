@@ -26,10 +26,13 @@ type GetCustomerStatement200ResponseActivityInner struct {
 	Type string `json:"type"`
 	Reference string `json:"reference"`
 	Invoice NullableString `json:"invoice,omitempty"`
+	// Positive adds to what the account owes (an invoice, or a payment paid back on a refund, referenced by its credit note); negative takes from it (a payment received, a credit note).
 	AmountMinor int64 `json:"amount_minor"`
 	CreditAppliedMinor *int64 `json:"credit_applied_minor,omitempty"`
 	Currency string `json:"currency"`
 	Status NullableString `json:"status,omitempty"`
+	// Whether an invoice is still owed (`open` or `uncollectible`) past the date it is collected by, as of now. Always false on a payment and a credit note.
+	Overdue *bool `json:"overdue,omitempty"`
 }
 
 type _GetCustomerStatement200ResponseActivityInner GetCustomerStatement200ResponseActivityInner
@@ -292,6 +295,38 @@ func (o *GetCustomerStatement200ResponseActivityInner) UnsetStatus() {
 	o.Status.Unset()
 }
 
+// GetOverdue returns the Overdue field value if set, zero value otherwise.
+func (o *GetCustomerStatement200ResponseActivityInner) GetOverdue() bool {
+	if o == nil || IsNil(o.Overdue) {
+		var ret bool
+		return ret
+	}
+	return *o.Overdue
+}
+
+// GetOverdueOk returns a tuple with the Overdue field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetCustomerStatement200ResponseActivityInner) GetOverdueOk() (*bool, bool) {
+	if o == nil || IsNil(o.Overdue) {
+		return nil, false
+	}
+	return o.Overdue, true
+}
+
+// HasOverdue returns a boolean if a field has been set.
+func (o *GetCustomerStatement200ResponseActivityInner) HasOverdue() bool {
+	if o != nil && !IsNil(o.Overdue) {
+		return true
+	}
+
+	return false
+}
+
+// SetOverdue gets a reference to the given bool and assigns it to the Overdue field.
+func (o *GetCustomerStatement200ResponseActivityInner) SetOverdue(v bool) {
+	o.Overdue = &v
+}
+
 func (o GetCustomerStatement200ResponseActivityInner) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -315,6 +350,9 @@ func (o GetCustomerStatement200ResponseActivityInner) ToMap() (map[string]interf
 	toSerialize["currency"] = o.Currency
 	if o.Status.IsSet() {
 		toSerialize["status"] = o.Status.Get()
+	}
+	if !IsNil(o.Overdue) {
+		toSerialize["overdue"] = o.Overdue
 	}
 	return toSerialize, nil
 }

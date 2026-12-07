@@ -22,6 +22,9 @@ var _ MappedNullable = &ApplyCatalog409Response{}
 // ApplyCatalog409Response struct for ApplyCatalog409Response
 type ApplyCatalog409Response struct {
 	DryRun bool `json:"dry_run"`
+	// Whether the apply waits (or, on a dry run, would wait) for a person to approve it in the console, because it changes legal text, reaches existing subscribers, or moves them onto a new plan version.
+	NeedsApproval *bool `json:"needs_approval,omitempty"`
+	Approval NullableCatalogChangesApproval `json:"approval,omitempty"`
 	Summary CatalogChangesSummary `json:"summary"`
 	Changes []CatalogChangesChangesInner `json:"changes"`
 	// Every row the apply changes, field by field, with the serving subscriptions it reaches and the monthly list-price effect on them per currency (minor units).
@@ -83,6 +86,80 @@ func (o *ApplyCatalog409Response) GetDryRunOk() (*bool, bool) {
 // SetDryRun sets field value
 func (o *ApplyCatalog409Response) SetDryRun(v bool) {
 	o.DryRun = v
+}
+
+// GetNeedsApproval returns the NeedsApproval field value if set, zero value otherwise.
+func (o *ApplyCatalog409Response) GetNeedsApproval() bool {
+	if o == nil || IsNil(o.NeedsApproval) {
+		var ret bool
+		return ret
+	}
+	return *o.NeedsApproval
+}
+
+// GetNeedsApprovalOk returns a tuple with the NeedsApproval field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplyCatalog409Response) GetNeedsApprovalOk() (*bool, bool) {
+	if o == nil || IsNil(o.NeedsApproval) {
+		return nil, false
+	}
+	return o.NeedsApproval, true
+}
+
+// HasNeedsApproval returns a boolean if a field has been set.
+func (o *ApplyCatalog409Response) HasNeedsApproval() bool {
+	if o != nil && !IsNil(o.NeedsApproval) {
+		return true
+	}
+
+	return false
+}
+
+// SetNeedsApproval gets a reference to the given bool and assigns it to the NeedsApproval field.
+func (o *ApplyCatalog409Response) SetNeedsApproval(v bool) {
+	o.NeedsApproval = &v
+}
+
+// GetApproval returns the Approval field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplyCatalog409Response) GetApproval() CatalogChangesApproval {
+	if o == nil || IsNil(o.Approval.Get()) {
+		var ret CatalogChangesApproval
+		return ret
+	}
+	return *o.Approval.Get()
+}
+
+// GetApprovalOk returns a tuple with the Approval field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplyCatalog409Response) GetApprovalOk() (*CatalogChangesApproval, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Approval.Get(), o.Approval.IsSet()
+}
+
+// HasApproval returns a boolean if a field has been set.
+func (o *ApplyCatalog409Response) HasApproval() bool {
+	if o != nil && o.Approval.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetApproval gets a reference to the given NullableCatalogChangesApproval and assigns it to the Approval field.
+func (o *ApplyCatalog409Response) SetApproval(v CatalogChangesApproval) {
+	o.Approval.Set(&v)
+}
+// SetApprovalNil sets the value for Approval to be an explicit nil
+func (o *ApplyCatalog409Response) SetApprovalNil() {
+	o.Approval.Set(nil)
+}
+
+// UnsetApproval ensures that no value is present for Approval, not even an explicit nil
+func (o *ApplyCatalog409Response) UnsetApproval() {
+	o.Approval.Unset()
 }
 
 // GetSummary returns the Summary field value
@@ -372,6 +449,12 @@ func (o ApplyCatalog409Response) MarshalJSON() ([]byte, error) {
 func (o ApplyCatalog409Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["dry_run"] = o.DryRun
+	if !IsNil(o.NeedsApproval) {
+		toSerialize["needs_approval"] = o.NeedsApproval
+	}
+	if o.Approval.IsSet() {
+		toSerialize["approval"] = o.Approval.Get()
+	}
 	toSerialize["summary"] = o.Summary
 	toSerialize["changes"] = o.Changes
 	if !IsNil(o.Diff) {

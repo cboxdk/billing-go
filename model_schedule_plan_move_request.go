@@ -19,9 +19,9 @@ var _ MappedNullable = &SchedulePlanMoveRequest{}
 
 // SchedulePlanMoveRequest struct for SchedulePlanMoveRequest
 type SchedulePlanMoveRequest struct {
-	// At least the configured minimum (30 days by default). Defaults to the minimum.
-	NoticeDays *int64 `json:"notice_days,omitempty"`
-	// Move from this date instead; it must leave the notice before it.
+	// The notice chosen for this change, overriding each subscriber's terms. Left out, the terms decide.
+	NoticeDays NullableInt64 `json:"notice_days,omitempty"`
+	// Move from this date instead; a chosen notice must fit before it.
 	StartsOn NullableString `json:"starts_on,omitempty"`
 	// Public ids of the subscriptions to move. Left out, everyone behind moves.
 	Subscriptions []string `json:"subscriptions,omitempty"`
@@ -44,36 +44,46 @@ func NewSchedulePlanMoveRequestWithDefaults() *SchedulePlanMoveRequest {
 	return &this
 }
 
-// GetNoticeDays returns the NoticeDays field value if set, zero value otherwise.
+// GetNoticeDays returns the NoticeDays field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *SchedulePlanMoveRequest) GetNoticeDays() int64 {
-	if o == nil || IsNil(o.NoticeDays) {
+	if o == nil || IsNil(o.NoticeDays.Get()) {
 		var ret int64
 		return ret
 	}
-	return *o.NoticeDays
+	return *o.NoticeDays.Get()
 }
 
 // GetNoticeDaysOk returns a tuple with the NoticeDays field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *SchedulePlanMoveRequest) GetNoticeDaysOk() (*int64, bool) {
-	if o == nil || IsNil(o.NoticeDays) {
+	if o == nil {
 		return nil, false
 	}
-	return o.NoticeDays, true
+	return o.NoticeDays.Get(), o.NoticeDays.IsSet()
 }
 
 // HasNoticeDays returns a boolean if a field has been set.
 func (o *SchedulePlanMoveRequest) HasNoticeDays() bool {
-	if o != nil && !IsNil(o.NoticeDays) {
+	if o != nil && o.NoticeDays.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetNoticeDays gets a reference to the given int64 and assigns it to the NoticeDays field.
+// SetNoticeDays gets a reference to the given NullableInt64 and assigns it to the NoticeDays field.
 func (o *SchedulePlanMoveRequest) SetNoticeDays(v int64) {
-	o.NoticeDays = &v
+	o.NoticeDays.Set(&v)
+}
+// SetNoticeDaysNil sets the value for NoticeDays to be an explicit nil
+func (o *SchedulePlanMoveRequest) SetNoticeDaysNil() {
+	o.NoticeDays.Set(nil)
+}
+
+// UnsetNoticeDays ensures that no value is present for NoticeDays, not even an explicit nil
+func (o *SchedulePlanMoveRequest) UnsetNoticeDays() {
+	o.NoticeDays.Unset()
 }
 
 // GetStartsOn returns the StartsOn field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -160,8 +170,8 @@ func (o SchedulePlanMoveRequest) MarshalJSON() ([]byte, error) {
 
 func (o SchedulePlanMoveRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.NoticeDays) {
-		toSerialize["notice_days"] = o.NoticeDays
+	if o.NoticeDays.IsSet() {
+		toSerialize["notice_days"] = o.NoticeDays.Get()
 	}
 	if o.StartsOn.IsSet() {
 		toSerialize["starts_on"] = o.StartsOn.Get()

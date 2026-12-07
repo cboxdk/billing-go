@@ -31,7 +31,7 @@ type ApiApplyCatalogRequest struct {
 	dryRun *bool
 	force *bool
 	applyToExisting *bool
-	moveExisting *int64
+	moveExisting *string
 	moveExistingOn *string
 	publishAt *time.Time
 }
@@ -58,13 +58,13 @@ func (r ApiApplyCatalogRequest) ApplyToExisting(applyToExisting bool) ApiApplyCa
 	return r
 }
 
-// Also schedule existing subscribers onto the new versions, with this many days of notice: each moves at their first renewal after it.
-func (r ApiApplyCatalogRequest) MoveExisting(moveExisting int64) ApiApplyCatalogRequest {
+// Also move existing subscribers onto the new versions. &#x60;terms&#x60;: each with the notice their terms owe a change for the worse, none otherwise. A number: that many days of notice for this change (0 for none).
+func (r ApiApplyCatalogRequest) MoveExisting(moveExisting string) ApiApplyCatalogRequest {
 	r.moveExisting = &moveExisting
 	return r
 }
 
-// Move existing subscribers from this date instead: each at their first renewal on or after it. It must leave the notice between the publish and itself.
+// Move existing subscribers from this date instead: each at their first renewal on or after it and after their notice. A chosen notice must fit between the publish and the date.
 func (r ApiApplyCatalogRequest) MoveExistingOn(moveExistingOn string) ApiApplyCatalogRequest {
 	r.moveExistingOn = &moveExistingOn
 	return r
@@ -94,7 +94,9 @@ with one audit entry. With `dry_run=1` nothing is written and the response is th
 apply would make, with `refusal` saying whether the apply would be refused.
 
 A change to what a plan sells makes a new plan version and reaches new customers only;
-existing subscribers stay on the version they have unless `move_existing` is set.
+existing subscribers stay on the version they have unless `move_existing` is set: `terms`
+moves whoever gets nothing less at once and a change for the worse with the notice their
+terms promise; a number of days overrides the terms for this change.
 
 Two confirmations: a manifest that changes a product managed in the console is `409`
 unless `force=1`, and one no version can hold back from existing subscribers (a plan's
@@ -106,6 +108,22 @@ previewed now as of that date (a refusal is a `409` now, not a surprise later), 
 published by the scheduler once the date has come; the answer is a `202` carrying
 `scheduled`. Until then new customers buy the current terms. A file scheduled again
 replaces the one waiting for the same product. `GET /catalog/scheduled` lists what waits.
+
+**A file that reaches existing customers waits for approval.** A manifest that adds or
+changes legal text (including the notice of the terms in force), reaches existing
+subscribers in any way, or moves them onto a new plan version (`move_existing`,
+`move_existing_on` or the file's `existing` asks for a move and someone is on the old
+version) is not published: it is saved as a draft for a person to
+approve in the console, who chooses the timing, what happens to existing subscribers and
+the notice. The answer is a `202` with `needs_approval: true` and `approval` (the draft's
+id, its review page, the reasons, and what was requested). The file's `effective_at` and
+`existing`, and `publish_at`, `move_existing`, `move_existing_on` and `apply_to_existing`,
+become the approver's defaults. They no longer schedule or confirm the change themselves.
+Only `force` is still needed for a console-managed product. The same manifest sent again
+answers with the draft already waiting, and a different one replaces it. A dry run says
+`needs_approval` too. A manifest that does none of that publishes or schedules as before:
+a new product, plan, meter or feature, names, descriptions, and a new plan version nobody
+is moved onto, which reaches new customers only.
 
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -571,6 +589,7 @@ Requires a product-bound operator token with definitions:write. Keys must use a 
 Existing measurement semantics and feature types are immutable. Missing definitions
 are marked retired without deleting catalog rows or changing existing grants.
 Plans, prices, entitlements, overrides and archived flags are rejected.
+`subscription_reference` declares what the product's subscriptions are for (a website): see `SubscriptionReferenceDimension`.
 
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().

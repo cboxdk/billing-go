@@ -23,7 +23,6 @@ var _ MappedNullable = &InlineObject1{}
 type InlineObject1 struct {
 	Error string `json:"error"`
 	Message string `json:"message"`
-	Reason string `json:"reason"`
 }
 
 type _InlineObject1 InlineObject1
@@ -32,11 +31,10 @@ type _InlineObject1 InlineObject1
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewInlineObject1(error_ string, message string, reason string) *InlineObject1 {
+func NewInlineObject1(error_ string, message string) *InlineObject1 {
 	this := InlineObject1{}
 	this.Error = error_
 	this.Message = message
-	this.Reason = reason
 	return &this
 }
 
@@ -96,30 +94,6 @@ func (o *InlineObject1) SetMessage(v string) {
 	o.Message = v
 }
 
-// GetReason returns the Reason field value
-func (o *InlineObject1) GetReason() string {
-	if o == nil {
-		var ret string
-		return ret
-	}
-
-	return o.Reason
-}
-
-// GetReasonOk returns a tuple with the Reason field value
-// and a boolean to check if the value has been set.
-func (o *InlineObject1) GetReasonOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.Reason, true
-}
-
-// SetReason sets field value
-func (o *InlineObject1) SetReason(v string) {
-	o.Reason = v
-}
-
 func (o InlineObject1) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -132,7 +106,6 @@ func (o InlineObject1) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["error"] = o.Error
 	toSerialize["message"] = o.Message
-	toSerialize["reason"] = o.Reason
 	return toSerialize, nil
 }
 
@@ -143,7 +116,6 @@ func (o *InlineObject1) UnmarshalJSON(data []byte) (err error) {
 	requiredProperties := []string{
 		"error",
 		"message",
-		"reason",
 	}
 
 	allProperties := make(map[string]interface{})

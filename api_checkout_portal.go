@@ -310,6 +310,8 @@ each time it is followed, as the customer page's "Copy checkout link" makes it. 
 short-lived session, use `createCheckoutSession`. Refused (409) when the plan is not sold to
 the customer, is not active or not priced in its currency, the customer already subscribes to
 the product, or was erased. The URL is in this response only. Takes an operator token.
+A product with a required subscription reference is refused with `422 reference_required`:
+this link cannot carry a reference. Use `createCheckoutSession` with `reference` instead.
 
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -504,6 +506,8 @@ is a trial paused at its end for want of a billing address, the answer is instea
 `422 { error: billing_address_required, message, missing, portal_url }`: a plan change
 cannot reach the paused trial, and the portal's address step resumes it and invoices it
 once. A hosted checkout opened for that product collects the address the same way.
+A plan whose product declares its reference dimension required (a Sites website) needs
+`reference`: without it, `422 { error: reference_required, message }`.
 
 `items` sells one-off products (see `GET /one-off-products`), `[{product, quantity}]`:
 alone without a `plan`, invoiced on their own when the payment settles; or with a plan, as
@@ -1053,7 +1057,7 @@ func (a *CheckoutPortalAPIService) CreatePortalSessionExecute(r ApiCreatePortalS
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
-			var v CreateCreditPurchase422Response
+			var v CreatePortalSession422Response
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

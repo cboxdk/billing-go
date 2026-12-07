@@ -37,6 +37,8 @@ type Plan struct {
 	Prices []PlanPricesInner `json:"prices,omitempty"`
 	// What usage beyond each meter's allowance costs in this currency, keyed by meter key: `minor` for every `per` units, a started block charged whole (at `per: 1000`, 1,001 units are two blocks). The invoice, the estimate, an interim invoice and the portal bill and show the same rate. Only a plain per-unit or per-block price is listed; one in tiers, by dimension or a percentage of an amount is not a single rate. 
 	UsagePrices map[string]UsagePrice `json:"usage_prices,omitempty"`
+	// What usage beyond each meter's allowance costs where the price is in tiers (graduated or volume), keyed by meter key. `up_to` counts units beyond the allowance; the last tier's is null. Prices by dimension or a percentage are not listed. 
+	UsageTiers map[string]PlanUsageTiersValue `json:"usage_tiers,omitempty"`
 	Tax PriceTax `json:"tax"`
 }
 
@@ -326,6 +328,38 @@ func (o *Plan) SetUsagePrices(v map[string]UsagePrice) {
 	o.UsagePrices = v
 }
 
+// GetUsageTiers returns the UsageTiers field value if set, zero value otherwise.
+func (o *Plan) GetUsageTiers() map[string]PlanUsageTiersValue {
+	if o == nil || IsNil(o.UsageTiers) {
+		var ret map[string]PlanUsageTiersValue
+		return ret
+	}
+	return o.UsageTiers
+}
+
+// GetUsageTiersOk returns a tuple with the UsageTiers field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Plan) GetUsageTiersOk() (map[string]PlanUsageTiersValue, bool) {
+	if o == nil || IsNil(o.UsageTiers) {
+		return map[string]PlanUsageTiersValue{}, false
+	}
+	return o.UsageTiers, true
+}
+
+// HasUsageTiers returns a boolean if a field has been set.
+func (o *Plan) HasUsageTiers() bool {
+	if o != nil && !IsNil(o.UsageTiers) {
+		return true
+	}
+
+	return false
+}
+
+// SetUsageTiers gets a reference to the given map[string]PlanUsageTiersValue and assigns it to the UsageTiers field.
+func (o *Plan) SetUsageTiers(v map[string]PlanUsageTiersValue) {
+	o.UsageTiers = v
+}
+
 // GetTax returns the Tax field value
 func (o *Plan) GetTax() PriceTax {
 	if o == nil {
@@ -373,6 +407,9 @@ func (o Plan) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.UsagePrices) {
 		toSerialize["usage_prices"] = o.UsagePrices
+	}
+	if !IsNil(o.UsageTiers) {
+		toSerialize["usage_tiers"] = o.UsageTiers
 	}
 	toSerialize["tax"] = o.Tax
 	return toSerialize, nil

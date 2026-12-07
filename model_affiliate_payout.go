@@ -35,7 +35,7 @@ type AffiliatePayout struct {
 	Reference NullableString `json:"reference,omitempty"`
 	// Why the last attempt to send it did not. Fix the cause and send it again.
 	Failure NullableString `json:"failure,omitempty"`
-	// The approval request a held transfer waits for.
+	// The approval request a held transfer waits for (`blapr_…`).
 	ApprovalRequest NullableString `json:"approval_request,omitempty"`
 	// When the affiliate asked for it from their dashboard; null for a run or the seller.
 	RequestedAt NullableTime `json:"requested_at,omitempty"`

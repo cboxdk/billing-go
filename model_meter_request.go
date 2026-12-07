@@ -34,8 +34,8 @@ type MeterRequest struct {
 	Filters map[string][]string `json:"filters,omitempty"`
 	// Only with `source: events`.
 	GroupBy []string `json:"group_by,omitempty"`
-	// The name customers see, when it differs from `name`.
-	Display NullableString `json:"display,omitempty"`
+	// The name per language a customer reads, beside `name` for every other language, such as `{\"da\": \"API-kald\"}`. Languages: `da`. Left out, an edit keeps them; null or {} removes them.
+	NameTranslations map[string]string `json:"name_translations,omitempty"`
 	Resets *MeterRequestResets `json:"resets,omitempty"`
 	// Only with `source: events`. How many days back an event may be dated, never before the customer's open period. Null or 0: the usage grace window. Left out, an edit keeps the meter's.
 	BackfillDays NullableInt64 `json:"backfill_days,omitempty"`
@@ -300,46 +300,37 @@ func (o *MeterRequest) SetGroupBy(v []string) {
 	o.GroupBy = v
 }
 
-// GetDisplay returns the Display field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *MeterRequest) GetDisplay() string {
-	if o == nil || IsNil(o.Display.Get()) {
-		var ret string
+// GetNameTranslations returns the NameTranslations field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MeterRequest) GetNameTranslations() map[string]string {
+	if o == nil {
+		var ret map[string]string
 		return ret
 	}
-	return *o.Display.Get()
+	return o.NameTranslations
 }
 
-// GetDisplayOk returns a tuple with the Display field value if set, nil otherwise
+// GetNameTranslationsOk returns a tuple with the NameTranslations field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *MeterRequest) GetDisplayOk() (*string, bool) {
-	if o == nil {
-		return nil, false
+func (o *MeterRequest) GetNameTranslationsOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.NameTranslations) {
+		return map[string]string{}, false
 	}
-	return o.Display.Get(), o.Display.IsSet()
+	return o.NameTranslations, true
 }
 
-// HasDisplay returns a boolean if a field has been set.
-func (o *MeterRequest) HasDisplay() bool {
-	if o != nil && o.Display.IsSet() {
+// HasNameTranslations returns a boolean if a field has been set.
+func (o *MeterRequest) HasNameTranslations() bool {
+	if o != nil && !IsNil(o.NameTranslations) {
 		return true
 	}
 
 	return false
 }
 
-// SetDisplay gets a reference to the given NullableString and assigns it to the Display field.
-func (o *MeterRequest) SetDisplay(v string) {
-	o.Display.Set(&v)
-}
-// SetDisplayNil sets the value for Display to be an explicit nil
-func (o *MeterRequest) SetDisplayNil() {
-	o.Display.Set(nil)
-}
-
-// UnsetDisplay ensures that no value is present for Display, not even an explicit nil
-func (o *MeterRequest) UnsetDisplay() {
-	o.Display.Unset()
+// SetNameTranslations gets a reference to the given map[string]string and assigns it to the NameTranslations field.
+func (o *MeterRequest) SetNameTranslations(v map[string]string) {
+	o.NameTranslations = v
 }
 
 // GetResets returns the Resets field value if set, zero value otherwise.
@@ -442,8 +433,8 @@ func (o MeterRequest) ToMap() (map[string]interface{}, error) {
 	if o.GroupBy != nil {
 		toSerialize["group_by"] = o.GroupBy
 	}
-	if o.Display.IsSet() {
-		toSerialize["display"] = o.Display.Get()
+	if o.NameTranslations != nil {
+		toSerialize["name_translations"] = o.NameTranslations
 	}
 	if !IsNil(o.Resets) {
 		toSerialize["resets"] = o.Resets

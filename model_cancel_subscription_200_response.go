@@ -33,6 +33,8 @@ type CancelSubscription200Response struct {
 	CancelAt NullableTime `json:"cancel_at,omitempty"`
 	// The subscription's public id (`sub_…`); read it back with `GET /subscriptions/id/{publicId}`.
 	Id string `json:"id" validate:"regexp=^sub_[0-9A-Za-z]+$"`
+	// Current model-write revision required when preparing a handover.
+	HandoverRevision *int64 `json:"handover_revision,omitempty"`
 	// The organization that holds it.
 	Organization string `json:"organization"`
 	// The organization's own key (its `external_ref`), or null when none was set.
@@ -326,6 +328,38 @@ func (o *CancelSubscription200Response) GetIdOk() (*string, bool) {
 // SetId sets field value
 func (o *CancelSubscription200Response) SetId(v string) {
 	o.Id = v
+}
+
+// GetHandoverRevision returns the HandoverRevision field value if set, zero value otherwise.
+func (o *CancelSubscription200Response) GetHandoverRevision() int64 {
+	if o == nil || IsNil(o.HandoverRevision) {
+		var ret int64
+		return ret
+	}
+	return *o.HandoverRevision
+}
+
+// GetHandoverRevisionOk returns a tuple with the HandoverRevision field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CancelSubscription200Response) GetHandoverRevisionOk() (*int64, bool) {
+	if o == nil || IsNil(o.HandoverRevision) {
+		return nil, false
+	}
+	return o.HandoverRevision, true
+}
+
+// HasHandoverRevision returns a boolean if a field has been set.
+func (o *CancelSubscription200Response) HasHandoverRevision() bool {
+	if o != nil && !IsNil(o.HandoverRevision) {
+		return true
+	}
+
+	return false
+}
+
+// SetHandoverRevision gets a reference to the given int64 and assigns it to the HandoverRevision field.
+func (o *CancelSubscription200Response) SetHandoverRevision(v int64) {
+	o.HandoverRevision = &v
 }
 
 // GetOrganization returns the Organization field value
@@ -1228,6 +1262,9 @@ func (o CancelSubscription200Response) ToMap() (map[string]interface{}, error) {
 		toSerialize["cancel_at"] = o.CancelAt.Get()
 	}
 	toSerialize["id"] = o.Id
+	if !IsNil(o.HandoverRevision) {
+		toSerialize["handover_revision"] = o.HandoverRevision
+	}
 	toSerialize["organization"] = o.Organization
 	if o.OrganizationRef.IsSet() {
 		toSerialize["organization_ref"] = o.OrganizationRef.Get()

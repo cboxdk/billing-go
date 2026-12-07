@@ -21,6 +21,7 @@ var _ MappedNullable = &SyncProductDefinitions200Response{}
 
 // SyncProductDefinitions200Response struct for SyncProductDefinitions200Response
 type SyncProductDefinitions200Response struct {
+	SubscriptionReference NullableSubscriptionReferenceDimension `json:"subscription_reference"`
 	Data []SyncProductDefinitions200ResponseDataInner `json:"data"`
 }
 
@@ -30,8 +31,9 @@ type _SyncProductDefinitions200Response SyncProductDefinitions200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSyncProductDefinitions200Response(data []SyncProductDefinitions200ResponseDataInner) *SyncProductDefinitions200Response {
+func NewSyncProductDefinitions200Response(subscriptionReference NullableSubscriptionReferenceDimension, data []SyncProductDefinitions200ResponseDataInner) *SyncProductDefinitions200Response {
 	this := SyncProductDefinitions200Response{}
+	this.SubscriptionReference = subscriptionReference
 	this.Data = data
 	return &this
 }
@@ -42,6 +44,32 @@ func NewSyncProductDefinitions200Response(data []SyncProductDefinitions200Respon
 func NewSyncProductDefinitions200ResponseWithDefaults() *SyncProductDefinitions200Response {
 	this := SyncProductDefinitions200Response{}
 	return &this
+}
+
+// GetSubscriptionReference returns the SubscriptionReference field value
+// If the value is explicit nil, the zero value for SubscriptionReferenceDimension will be returned
+func (o *SyncProductDefinitions200Response) GetSubscriptionReference() SubscriptionReferenceDimension {
+	if o == nil || o.SubscriptionReference.Get() == nil {
+		var ret SubscriptionReferenceDimension
+		return ret
+	}
+
+	return *o.SubscriptionReference.Get()
+}
+
+// GetSubscriptionReferenceOk returns a tuple with the SubscriptionReference field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SyncProductDefinitions200Response) GetSubscriptionReferenceOk() (*SubscriptionReferenceDimension, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SubscriptionReference.Get(), o.SubscriptionReference.IsSet()
+}
+
+// SetSubscriptionReference sets field value
+func (o *SyncProductDefinitions200Response) SetSubscriptionReference(v SubscriptionReferenceDimension) {
+	o.SubscriptionReference.Set(&v)
 }
 
 // GetData returns the Data field value
@@ -78,6 +106,7 @@ func (o SyncProductDefinitions200Response) MarshalJSON() ([]byte, error) {
 
 func (o SyncProductDefinitions200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	toSerialize["subscription_reference"] = o.SubscriptionReference.Get()
 	toSerialize["data"] = o.Data
 	return toSerialize, nil
 }
@@ -87,6 +116,7 @@ func (o *SyncProductDefinitions200Response) UnmarshalJSON(data []byte) (err erro
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
+		"subscription_reference",
 		"data",
 	}
 

@@ -471,6 +471,336 @@ func (a *PlansAPIService) CreatePrivatePlanExecute(r ApiCreatePrivatePlanRequest
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetLegalDocumentRequest struct {
+	ctx context.Context
+	ApiService *PlansAPIService
+	kind string
+	product *string
+}
+
+// The product&#39;s key. Left out, a product-scoped token reads its own product, and any other token the environment&#39;s default.
+func (r ApiGetLegalDocumentRequest) Product(product string) ApiGetLegalDocumentRequest {
+	r.product = &product
+	return r
+}
+
+func (r ApiGetLegalDocumentRequest) Execute() (*GetLegalDocument200Response, *http.Response, error) {
+	return r.ApiService.GetLegalDocumentExecute(r)
+}
+
+/*
+GetLegalDocument A legal document in force, with its text and versions
+
+The published version in force of a product's legal document (the product's own, else the
+environment's default): `terms`, `dpa`, `privacy`, `subprocessors`, `cookies`, or the slug of
+a document of the seller's own, with its Markdown in English and Danish,
+and every published version of that document, newest first. A service's public site shows the
+same text its signup asks customers to accept from here. Drafts are never returned. A
+product-scoped token reads only its own product. 404 while nothing is published.
+
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param kind The document's slug. A built-in kind's slug is the kind.
+ @return ApiGetLegalDocumentRequest
+*/
+func (a *PlansAPIService) GetLegalDocument(ctx context.Context, kind string) ApiGetLegalDocumentRequest {
+	return ApiGetLegalDocumentRequest{
+		ApiService: a,
+		ctx: ctx,
+		kind: kind,
+	}
+}
+
+// Execute executes the request
+//  @return GetLegalDocument200Response
+func (a *PlansAPIService) GetLegalDocumentExecute(r ApiGetLegalDocumentRequest) (*GetLegalDocument200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *GetLegalDocument200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PlansAPIService.GetLegalDocument")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/legal/{kind}"
+	localVarPath = strings.Replace(localVarPath, "{"+"kind"+"}", url.PathEscape(parameterValueToString(r.kind, "kind")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.product != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "product", r.product, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v RateLimitErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetSellerLegalDocumentVersionRequest struct {
+	ctx context.Context
+	ApiService *PlansAPIService
+	organization string
+	version string
+	locale *string
+}
+
+func (r ApiGetSellerLegalDocumentVersionRequest) Locale(locale string) ApiGetSellerLegalDocumentVersionRequest {
+	r.locale = &locale
+	return r
+}
+
+func (r ApiGetSellerLegalDocumentVersionRequest) Execute() (*GetSellerLegalDocumentVersion200Response, *http.Response, error) {
+	return r.ApiService.GetSellerLegalDocumentVersionExecute(r)
+}
+
+/*
+GetSellerLegalDocumentVersion One published version's text as Markdown and HTML, for Cbox Sites
+
+One published version of the seller's, with its text in `locale` as Markdown and as the HTML
+the hosted page renders (raw HTML escaped, unsafe links dropped). Without text in that
+language the other one is returned and `shown_locale` says which. `markdown` and `html` are
+null for a version that lives on the seller's own page (`version.external`). Same token as
+the listing. 404 for a draft or another seller's version.
+
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param organization
+ @param version
+ @return ApiGetSellerLegalDocumentVersionRequest
+*/
+func (a *PlansAPIService) GetSellerLegalDocumentVersion(ctx context.Context, organization string, version string) ApiGetSellerLegalDocumentVersionRequest {
+	return ApiGetSellerLegalDocumentVersionRequest{
+		ApiService: a,
+		ctx: ctx,
+		organization: organization,
+		version: version,
+	}
+}
+
+// Execute executes the request
+//  @return GetSellerLegalDocumentVersion200Response
+func (a *PlansAPIService) GetSellerLegalDocumentVersionExecute(r ApiGetSellerLegalDocumentVersionRequest) (*GetSellerLegalDocumentVersion200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *GetSellerLegalDocumentVersion200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PlansAPIService.GetSellerLegalDocumentVersion")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/legal-documents/{organization}/versions/{version}"
+	localVarPath = strings.Replace(localVarPath, "{"+"organization"+"}", url.PathEscape(parameterValueToString(r.organization, "organization")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"version"+"}", url.PathEscape(parameterValueToString(r.version, "version")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.locale != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "locale", r.locale, "form", "")
+	} else {
+		var defaultValue string = "en"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "locale", defaultValue, "form", "")
+		r.locale = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v RateLimitErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiListGrandfatheredSubscribersRequest struct {
 	ctx context.Context
 	ApiService *PlansAPIService
@@ -1241,6 +1571,158 @@ func (a *PlansAPIService) ListPrivatePlansExecute(r ApiListPrivatePlansRequest) 
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiListSellerLegalDocumentsRequest struct {
+	ctx context.Context
+	ApiService *PlansAPIService
+	organization string
+}
+
+func (r ApiListSellerLegalDocumentsRequest) Execute() (*ListSellerLegalDocuments200Response, *http.Response, error) {
+	return r.ApiService.ListSellerLegalDocumentsExecute(r)
+}
+
+/*
+ListSellerLegalDocuments A seller's published legal documents, for Cbox Sites
+
+Every environment the seller (the Billing tenant linked to this Cbox ID organization) sells
+in, and in each the version in force of every legal document: its kind, slug, title in each
+language, product (null for the default), the address that always shows the version in
+force, and the version's id, label, published_at, locales and own address. Published
+versions only. Needs an operator token (no organization) of Cbox's own environment, such as
+the Cbox Sites token; any other token is 403. See docs/api/legal-documents.md.
+
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param organization The seller's Cbox ID organization id.
+ @return ApiListSellerLegalDocumentsRequest
+*/
+func (a *PlansAPIService) ListSellerLegalDocuments(ctx context.Context, organization string) ApiListSellerLegalDocumentsRequest {
+	return ApiListSellerLegalDocumentsRequest{
+		ApiService: a,
+		ctx: ctx,
+		organization: organization,
+	}
+}
+
+// Execute executes the request
+//  @return ListSellerLegalDocuments200Response
+func (a *PlansAPIService) ListSellerLegalDocumentsExecute(r ApiListSellerLegalDocumentsRequest) (*ListSellerLegalDocuments200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ListSellerLegalDocuments200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PlansAPIService.ListSellerLegalDocuments")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/legal-documents/{organization}"
+	localVarPath = strings.Replace(localVarPath, "{"+"organization"+"}", url.PathEscape(parameterValueToString(r.organization, "organization")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v RateLimitErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiSchedulePlanMoveRequest struct {
 	ctx context.Context
 	ApiService *PlansAPIService
@@ -1267,11 +1749,15 @@ func (r ApiSchedulePlanMoveRequest) Execute() (*PlanMove, *http.Response, error)
 /*
 SchedulePlanMove Move grandfathered subscribers onto the latest version
 
-Schedule everyone on an older version (or the `subscriptions` named) onto the plan's
-latest version. Each is told by mail (and `subscription.price_change_scheduled`), and
-moves at their first renewal after `notice_days`, or with `starts_on` at their first
-renewal on or after that date. Nothing changes inside a paid period, and an issued invoice
-is never touched. A subscriber whose price is locked past the start is left out, with the
+Move everyone on an older version (or the `subscriptions` named) onto the plan's latest
+version. Billing has no notice of its own: a subscriber the new version gives nothing less
+(same or lower price, no limit lowered, nothing taken away) moves at once; a change for the
+worse is owed the notice their terms promise (`change_notice_days` on the terms version) and
+is told by mail (and `subscription.price_change_scheduled`), moving at their first renewal
+after it. `notice_days` overrides the terms for this change (`0` moves everyone now). When a
+subscriber gets less and their terms promise no notice, the move is `409` until one is
+chosen. With `starts_on` each moves at their first renewal on or after that date. A paid
+period stays paid, and an issued invoice is never touched. A subscriber whose price is locked past the start is left out, with the
 reason on the move. A move for everyone replaces one still waiting on the plan; a selection
 replaces only what waited for the subscribers it names. Audited. **Operator token only.**
 

@@ -33,8 +33,12 @@ type SubscribeRequest struct {
 	// Trial length in days (implies `trial`).
 	TrialDays *int64 `json:"trial_days,omitempty"`
 	Coupon NullableString `json:"coupon,omitempty"`
-	// What inside the org the subscription is for (a Sites website); one live subscription per product and reference.
+	// What inside the org the subscription is for (a Sites website); one live subscription per product and reference. Required when the plan's product declares its reference dimension required (`422 reference_required`).
 	Reference NullableString `json:"reference,omitempty" validate:"regexp=^[A-Za-z0-9._:-]{1\\,191}$"`
+	// The reference's name (\"Hotserv\"), recorded as `PUT /subscription-references/{org}/{reference}` records it, for the plan's product. Needs `reference`.
+	ReferenceName NullableString `json:"reference_name,omitempty"`
+	// The day (UTC) the subscription is first invoiced and renews on from then on. It serves from now, free until that day, and nothing is invoiced when it opens. After today and less than one period of the plan away; `422 billing_anchor_date_out_of_range` names the `earliest` and `latest` days it takes. Not with a trial (`422 billing_anchor_date_with_trial`). 
+	BillingAnchorDate NullableString `json:"billing_anchor_date,omitempty"`
 }
 
 type _SubscribeRequest SubscribeRequest
@@ -354,6 +358,90 @@ func (o *SubscribeRequest) UnsetReference() {
 	o.Reference.Unset()
 }
 
+// GetReferenceName returns the ReferenceName field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *SubscribeRequest) GetReferenceName() string {
+	if o == nil || IsNil(o.ReferenceName.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ReferenceName.Get()
+}
+
+// GetReferenceNameOk returns a tuple with the ReferenceName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SubscribeRequest) GetReferenceNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ReferenceName.Get(), o.ReferenceName.IsSet()
+}
+
+// HasReferenceName returns a boolean if a field has been set.
+func (o *SubscribeRequest) HasReferenceName() bool {
+	if o != nil && o.ReferenceName.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetReferenceName gets a reference to the given NullableString and assigns it to the ReferenceName field.
+func (o *SubscribeRequest) SetReferenceName(v string) {
+	o.ReferenceName.Set(&v)
+}
+// SetReferenceNameNil sets the value for ReferenceName to be an explicit nil
+func (o *SubscribeRequest) SetReferenceNameNil() {
+	o.ReferenceName.Set(nil)
+}
+
+// UnsetReferenceName ensures that no value is present for ReferenceName, not even an explicit nil
+func (o *SubscribeRequest) UnsetReferenceName() {
+	o.ReferenceName.Unset()
+}
+
+// GetBillingAnchorDate returns the BillingAnchorDate field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *SubscribeRequest) GetBillingAnchorDate() string {
+	if o == nil || IsNil(o.BillingAnchorDate.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.BillingAnchorDate.Get()
+}
+
+// GetBillingAnchorDateOk returns a tuple with the BillingAnchorDate field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SubscribeRequest) GetBillingAnchorDateOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.BillingAnchorDate.Get(), o.BillingAnchorDate.IsSet()
+}
+
+// HasBillingAnchorDate returns a boolean if a field has been set.
+func (o *SubscribeRequest) HasBillingAnchorDate() bool {
+	if o != nil && o.BillingAnchorDate.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetBillingAnchorDate gets a reference to the given NullableString and assigns it to the BillingAnchorDate field.
+func (o *SubscribeRequest) SetBillingAnchorDate(v string) {
+	o.BillingAnchorDate.Set(&v)
+}
+// SetBillingAnchorDateNil sets the value for BillingAnchorDate to be an explicit nil
+func (o *SubscribeRequest) SetBillingAnchorDateNil() {
+	o.BillingAnchorDate.Set(nil)
+}
+
+// UnsetBillingAnchorDate ensures that no value is present for BillingAnchorDate, not even an explicit nil
+func (o *SubscribeRequest) UnsetBillingAnchorDate() {
+	o.BillingAnchorDate.Unset()
+}
+
 func (o SubscribeRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -386,6 +474,12 @@ func (o SubscribeRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Reference.IsSet() {
 		toSerialize["reference"] = o.Reference.Get()
+	}
+	if o.ReferenceName.IsSet() {
+		toSerialize["reference_name"] = o.ReferenceName.Get()
+	}
+	if o.BillingAnchorDate.IsSet() {
+		toSerialize["billing_anchor_date"] = o.BillingAnchorDate.Get()
 	}
 	return toSerialize, nil
 }

@@ -2786,7 +2786,7 @@ func (a *OrganizationsAPIService) SaveEntitlementOverrideExecute(r ApiSaveEntitl
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
-			var v InlineObject2
+			var v InlineObject3
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -3663,7 +3663,7 @@ func (a *OrganizationsAPIService) UpdateEntitlementOverrideExecute(r ApiUpdateEn
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
-			var v InlineObject2
+			var v InlineObject3
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

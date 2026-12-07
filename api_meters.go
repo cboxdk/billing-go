@@ -158,7 +158,7 @@ func (a *MetersAPIService) ArchiveMeterExecute(r ApiArchiveMeterRequest) (*Meter
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
-			var v InlineObject1
+			var v InlineObject2
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -532,7 +532,7 @@ func (a *MetersAPIService) DeleteMeterExecute(r ApiDeleteMeterRequest) (*MeterSt
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
-			var v InlineObject1
+			var v InlineObject2
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -725,7 +725,7 @@ type ApiListMetersRequest struct {
 	limit *int64
 }
 
-// Search the key, name, display name or unit (a substring).
+// Search the key, name or unit (a substring).
 func (r ApiListMetersRequest) Q(q string) ApiListMetersRequest {
 	r.q = &q
 	return r
@@ -751,7 +751,7 @@ func (r ApiListMetersRequest) Execute() (*MeterList, *http.Response, error) {
 ListMeters List meters (newest first)
 
 The environment's meters, newest first. **Operator token only.** Cursor-paginated
-(`?limit=` / `?cursor=`); `?q=` matches the key, the name, the display name or the unit.
+(`?limit=` / `?cursor=`); `?q=` matches the key, the name or the unit.
 
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -1016,7 +1016,7 @@ func (a *MetersAPIService) UnarchiveMeterExecute(r ApiUnarchiveMeterRequest) (*M
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
-			var v InlineObject1
+			var v InlineObject2
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -1203,7 +1203,7 @@ func (a *MetersAPIService) UpdateMeterExecute(r ApiUpdateMeterRequest) (*MeterSt
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
-			var v InlineObject1
+			var v InlineObject2
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

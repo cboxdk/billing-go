@@ -22,7 +22,7 @@ var _ MappedNullable = &PendingApproval{}
 // PendingApproval The action is held for a person to approve in the console. Nothing has happened yet.
 type PendingApproval struct {
 	Status string `json:"status"`
-	// The approval request's public id (`apr_…`).
+	// The approval request's public id (`blapr_…`).
 	Approval string `json:"approval"`
 }
 

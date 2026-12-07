@@ -40,6 +40,12 @@ type AccessProgram struct {
 	LoginRequired *bool `json:"login_required,omitempty"`
 	CountryCollection *string `json:"country_collection,omitempty"`
 	Questions []WaitlistQuestion `json:"questions,omitempty"`
+	// Where the service's app opens. A service with an app address is listed in the app switcher (`GET /organizations/{org}/apps`). Kept when left out.
+	AppUrl NullableString `json:"app_url,omitempty"`
+	// The colour of the app's tile in the switcher. Kept when left out.
+	Hue NullableInt64 `json:"hue,omitempty"`
+	// The one line under the app's name in the switcher, per locale, such as `{\"en\": \"…\", \"da\": \"…\"}`. Kept when left out; null clears it.
+	Purposes map[string]string `json:"purposes,omitempty"`
 	// The programme's public id (`acp_…`).
 	Id string `json:"id"`
 	Environment string `json:"environment"`
@@ -492,6 +498,123 @@ func (o *AccessProgram) SetQuestions(v []WaitlistQuestion) {
 	o.Questions = v
 }
 
+// GetAppUrl returns the AppUrl field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccessProgram) GetAppUrl() string {
+	if o == nil || IsNil(o.AppUrl.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AppUrl.Get()
+}
+
+// GetAppUrlOk returns a tuple with the AppUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccessProgram) GetAppUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AppUrl.Get(), o.AppUrl.IsSet()
+}
+
+// HasAppUrl returns a boolean if a field has been set.
+func (o *AccessProgram) HasAppUrl() bool {
+	if o != nil && o.AppUrl.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAppUrl gets a reference to the given NullableString and assigns it to the AppUrl field.
+func (o *AccessProgram) SetAppUrl(v string) {
+	o.AppUrl.Set(&v)
+}
+// SetAppUrlNil sets the value for AppUrl to be an explicit nil
+func (o *AccessProgram) SetAppUrlNil() {
+	o.AppUrl.Set(nil)
+}
+
+// UnsetAppUrl ensures that no value is present for AppUrl, not even an explicit nil
+func (o *AccessProgram) UnsetAppUrl() {
+	o.AppUrl.Unset()
+}
+
+// GetHue returns the Hue field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccessProgram) GetHue() int64 {
+	if o == nil || IsNil(o.Hue.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.Hue.Get()
+}
+
+// GetHueOk returns a tuple with the Hue field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccessProgram) GetHueOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Hue.Get(), o.Hue.IsSet()
+}
+
+// HasHue returns a boolean if a field has been set.
+func (o *AccessProgram) HasHue() bool {
+	if o != nil && o.Hue.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetHue gets a reference to the given NullableInt64 and assigns it to the Hue field.
+func (o *AccessProgram) SetHue(v int64) {
+	o.Hue.Set(&v)
+}
+// SetHueNil sets the value for Hue to be an explicit nil
+func (o *AccessProgram) SetHueNil() {
+	o.Hue.Set(nil)
+}
+
+// UnsetHue ensures that no value is present for Hue, not even an explicit nil
+func (o *AccessProgram) UnsetHue() {
+	o.Hue.Unset()
+}
+
+// GetPurposes returns the Purposes field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccessProgram) GetPurposes() map[string]string {
+	if o == nil {
+		var ret map[string]string
+		return ret
+	}
+	return o.Purposes
+}
+
+// GetPurposesOk returns a tuple with the Purposes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccessProgram) GetPurposesOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.Purposes) {
+		return map[string]string{}, false
+	}
+	return o.Purposes, true
+}
+
+// HasPurposes returns a boolean if a field has been set.
+func (o *AccessProgram) HasPurposes() bool {
+	if o != nil && !IsNil(o.Purposes) {
+		return true
+	}
+
+	return false
+}
+
+// SetPurposes gets a reference to the given map[string]string and assigns it to the Purposes field.
+func (o *AccessProgram) SetPurposes(v map[string]string) {
+	o.Purposes = v
+}
+
 // GetId returns the Id field value
 func (o *AccessProgram) GetId() string {
 	if o == nil {
@@ -649,6 +772,15 @@ func (o AccessProgram) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Questions) {
 		toSerialize["questions"] = o.Questions
+	}
+	if o.AppUrl.IsSet() {
+		toSerialize["app_url"] = o.AppUrl.Get()
+	}
+	if o.Hue.IsSet() {
+		toSerialize["hue"] = o.Hue.Get()
+	}
+	if o.Purposes != nil {
+		toSerialize["purposes"] = o.Purposes
 	}
 	toSerialize["id"] = o.Id
 	toSerialize["environment"] = o.Environment

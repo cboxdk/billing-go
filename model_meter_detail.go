@@ -26,7 +26,8 @@ type MeterDetail struct {
 	Id string `json:"id" validate:"regexp=^meter_[0-9A-Za-z]+$"`
 	Key string `json:"key"`
 	Name string `json:"name"`
-	Display NullableString `json:"display,omitempty"`
+	// The name per language, beside `name` for every other.
+	NameTranslations map[string]string `json:"name_translations,omitempty"`
 	Unit string `json:"unit"`
 	Aggregation string `json:"aggregation"`
 	Source string `json:"source"`
@@ -151,46 +152,37 @@ func (o *MeterDetail) SetName(v string) {
 	o.Name = v
 }
 
-// GetDisplay returns the Display field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *MeterDetail) GetDisplay() string {
-	if o == nil || IsNil(o.Display.Get()) {
-		var ret string
+// GetNameTranslations returns the NameTranslations field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MeterDetail) GetNameTranslations() map[string]string {
+	if o == nil {
+		var ret map[string]string
 		return ret
 	}
-	return *o.Display.Get()
+	return o.NameTranslations
 }
 
-// GetDisplayOk returns a tuple with the Display field value if set, nil otherwise
+// GetNameTranslationsOk returns a tuple with the NameTranslations field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *MeterDetail) GetDisplayOk() (*string, bool) {
-	if o == nil {
-		return nil, false
+func (o *MeterDetail) GetNameTranslationsOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.NameTranslations) {
+		return map[string]string{}, false
 	}
-	return o.Display.Get(), o.Display.IsSet()
+	return o.NameTranslations, true
 }
 
-// HasDisplay returns a boolean if a field has been set.
-func (o *MeterDetail) HasDisplay() bool {
-	if o != nil && o.Display.IsSet() {
+// HasNameTranslations returns a boolean if a field has been set.
+func (o *MeterDetail) HasNameTranslations() bool {
+	if o != nil && !IsNil(o.NameTranslations) {
 		return true
 	}
 
 	return false
 }
 
-// SetDisplay gets a reference to the given NullableString and assigns it to the Display field.
-func (o *MeterDetail) SetDisplay(v string) {
-	o.Display.Set(&v)
-}
-// SetDisplayNil sets the value for Display to be an explicit nil
-func (o *MeterDetail) SetDisplayNil() {
-	o.Display.Set(nil)
-}
-
-// UnsetDisplay ensures that no value is present for Display, not even an explicit nil
-func (o *MeterDetail) UnsetDisplay() {
-	o.Display.Unset()
+// SetNameTranslations gets a reference to the given map[string]string and assigns it to the NameTranslations field.
+func (o *MeterDetail) SetNameTranslations(v map[string]string) {
+	o.NameTranslations = v
 }
 
 // GetUnit returns the Unit field value
@@ -612,8 +604,8 @@ func (o MeterDetail) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["key"] = o.Key
 	toSerialize["name"] = o.Name
-	if o.Display.IsSet() {
-		toSerialize["display"] = o.Display.Get()
+	if o.NameTranslations != nil {
+		toSerialize["name_translations"] = o.NameTranslations
 	}
 	toSerialize["unit"] = o.Unit
 	toSerialize["aggregation"] = o.Aggregation

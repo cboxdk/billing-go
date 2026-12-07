@@ -133,6 +133,265 @@ func (a *ServiceConnectionsAPIService) ConnectEngageServiceExecute(r ApiConnectE
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetConnectedCustomerSubscriptionsRequest struct {
+	ctx context.Context
+	ApiService *ServiceConnectionsAPIService
+	grant string
+	org string
+	environment *string
+	product *string
+}
+
+func (r ApiGetConnectedCustomerSubscriptionsRequest) Environment(environment string) ApiGetConnectedCustomerSubscriptionsRequest {
+	r.environment = &environment
+	return r
+}
+
+func (r ApiGetConnectedCustomerSubscriptionsRequest) Product(product string) ApiGetConnectedCustomerSubscriptionsRequest {
+	r.product = &product
+	return r
+}
+
+func (r ApiGetConnectedCustomerSubscriptionsRequest) Execute() (*GetConnectedCustomerSubscriptions200Response, *http.Response, error) {
+	return r.ApiService.GetConnectedCustomerSubscriptionsExecute(r)
+}
+
+/*
+GetConnectedCustomerSubscriptions Read one customer's live subscriptions, as they stand, over Engage's Billing connection
+
+Requires billing:usage:read and a live cbox_billing organization grant. `org` is the customer as Billing's webhooks name it: `organization_id`, `cbox_org_id` or `organization_ref`. Each subscription carries the move the customer has been told of (`pending_change`) or the locked price that keeps them on their version (`grandfathered`). Billing is the record; Engage reads this when it writes to the customer and keeps no copy.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param grant
+ @param org
+ @return ApiGetConnectedCustomerSubscriptionsRequest
+*/
+func (a *ServiceConnectionsAPIService) GetConnectedCustomerSubscriptions(ctx context.Context, grant string, org string) ApiGetConnectedCustomerSubscriptionsRequest {
+	return ApiGetConnectedCustomerSubscriptionsRequest{
+		ApiService: a,
+		ctx: ctx,
+		grant: grant,
+		org: org,
+	}
+}
+
+// Execute executes the request
+//  @return GetConnectedCustomerSubscriptions200Response
+func (a *ServiceConnectionsAPIService) GetConnectedCustomerSubscriptionsExecute(r ApiGetConnectedCustomerSubscriptionsRequest) (*GetConnectedCustomerSubscriptions200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *GetConnectedCustomerSubscriptions200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ServiceConnectionsAPIService.GetConnectedCustomerSubscriptions")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/service-connections/{grant}/subscriptions/{org}"
+	localVarPath = strings.Replace(localVarPath, "{"+"grant"+"}", url.PathEscape(parameterValueToString(r.grant, "grant")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"org"+"}", url.PathEscape(parameterValueToString(r.org, "org")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.environment == nil {
+		return localVarReturnValue, nil, reportError("environment is required and must be specified")
+	}
+	if strlen(*r.environment) > 190 {
+		return localVarReturnValue, nil, reportError("environment must have less than 190 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "environment", r.environment, "form", "")
+	if r.product != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "product", r.product, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetConnectedCustomerUsageRequest struct {
+	ctx context.Context
+	ApiService *ServiceConnectionsAPIService
+	grant string
+	org string
+	environment *string
+	product *string
+}
+
+func (r ApiGetConnectedCustomerUsageRequest) Environment(environment string) ApiGetConnectedCustomerUsageRequest {
+	r.environment = &environment
+	return r
+}
+
+// The product key from the webhook&#39;s &#x60;product&#x60;; without it Billing chooses among the customer&#39;s subscriptions.
+func (r ApiGetConnectedCustomerUsageRequest) Product(product string) ApiGetConnectedCustomerUsageRequest {
+	r.product = &product
+	return r
+}
+
+func (r ApiGetConnectedCustomerUsageRequest) Execute() (*GetConnectedCustomerUsage200Response, *http.Response, error) {
+	return r.ApiService.GetConnectedCustomerUsageExecute(r)
+}
+
+/*
+GetConnectedCustomerUsage Read one customer's current-period usage over Engage's Billing connection
+
+Requires billing:usage:read and a live cbox_billing organization grant (the connection Engage provisions its webhook with). The environment must be a production environment of the granted Billing tenant, as the webhook envelope's `environment` names it. `org` is the customer as Billing's webhooks name it: `organization_id`, `cbox_org_id` or `organization_ref`. The body is the usage summary of `GET /usage/{org}`, plus the approving organization, the environment and the customer it resolved to.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param grant
+ @param org
+ @return ApiGetConnectedCustomerUsageRequest
+*/
+func (a *ServiceConnectionsAPIService) GetConnectedCustomerUsage(ctx context.Context, grant string, org string) ApiGetConnectedCustomerUsageRequest {
+	return ApiGetConnectedCustomerUsageRequest{
+		ApiService: a,
+		ctx: ctx,
+		grant: grant,
+		org: org,
+	}
+}
+
+// Execute executes the request
+//  @return GetConnectedCustomerUsage200Response
+func (a *ServiceConnectionsAPIService) GetConnectedCustomerUsageExecute(r ApiGetConnectedCustomerUsageRequest) (*GetConnectedCustomerUsage200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *GetConnectedCustomerUsage200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ServiceConnectionsAPIService.GetConnectedCustomerUsage")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/service-connections/{grant}/usage/{org}"
+	localVarPath = strings.Replace(localVarPath, "{"+"grant"+"}", url.PathEscape(parameterValueToString(r.grant, "grant")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"org"+"}", url.PathEscape(parameterValueToString(r.org, "org")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.environment == nil {
+		return localVarReturnValue, nil, reportError("environment is required and must be specified")
+	}
+	if strlen(*r.environment) > 190 {
+		return localVarReturnValue, nil, reportError("environment must have less than 190 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "environment", r.environment, "form", "")
+	if r.product != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "product", r.product, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiListConnectedFinancialEventsRequest struct {
 	ctx context.Context
 	ApiService *ServiceConnectionsAPIService
@@ -271,6 +530,131 @@ func (a *ServiceConnectionsAPIService) ListConnectedFinancialEventsExecute(r Api
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiListConnectedPlansRequest struct {
+	ctx context.Context
+	ApiService *ServiceConnectionsAPIService
+	grant string
+	environment *string
+	product *string
+}
+
+func (r ApiListConnectedPlansRequest) Environment(environment string) ApiListConnectedPlansRequest {
+	r.environment = &environment
+	return r
+}
+
+func (r ApiListConnectedPlansRequest) Product(product string) ApiListConnectedPlansRequest {
+	r.product = &product
+	return r
+}
+
+func (r ApiListConnectedPlansRequest) Execute() (*ListConnectedPlans200Response, *http.Response, error) {
+	return r.ApiService.ListConnectedPlansExecute(r)
+}
+
+/*
+ListConnectedPlans List the catalog's plans over Engage's Billing connection
+
+Requires billing:usage:read and a live cbox_billing organization grant. The public plans in the production environment's catalog as they are now, in catalog order, for Engage's segment editor, with the statuses a live subscription can have. A retired plan stays in the list (`active` false) while customers can be on it; a plan merged into another is left out.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param grant
+ @return ApiListConnectedPlansRequest
+*/
+func (a *ServiceConnectionsAPIService) ListConnectedPlans(ctx context.Context, grant string) ApiListConnectedPlansRequest {
+	return ApiListConnectedPlansRequest{
+		ApiService: a,
+		ctx: ctx,
+		grant: grant,
+	}
+}
+
+// Execute executes the request
+//  @return ListConnectedPlans200Response
+func (a *ServiceConnectionsAPIService) ListConnectedPlansExecute(r ApiListConnectedPlansRequest) (*ListConnectedPlans200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ListConnectedPlans200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ServiceConnectionsAPIService.ListConnectedPlans")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/service-connections/{grant}/plans"
+	localVarPath = strings.Replace(localVarPath, "{"+"grant"+"}", url.PathEscape(parameterValueToString(r.grant, "grant")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.environment == nil {
+		return localVarReturnValue, nil, reportError("environment is required and must be specified")
+	}
+	if strlen(*r.environment) > 190 {
+		return localVarReturnValue, nil, reportError("environment must have less than 190 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "environment", r.environment, "form", "")
+	if r.product != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "product", r.product, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiListConnectedProductionEnvironmentsRequest struct {
 	ctx context.Context
 	ApiService *ServiceConnectionsAPIService
@@ -320,6 +704,163 @@ func (a *ServiceConnectionsAPIService) ListConnectedProductionEnvironmentsExecut
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiListConnectedSubscriptionsRequest struct {
+	ctx context.Context
+	ApiService *ServiceConnectionsAPIService
+	grant string
+	environment *string
+	product *string
+	plan *string
+	after *string
+	limit *int64
+}
+
+func (r ApiListConnectedSubscriptionsRequest) Environment(environment string) ApiListConnectedSubscriptionsRequest {
+	r.environment = &environment
+	return r
+}
+
+func (r ApiListConnectedSubscriptionsRequest) Product(product string) ApiListConnectedSubscriptionsRequest {
+	r.product = &product
+	return r
+}
+
+func (r ApiListConnectedSubscriptionsRequest) Plan(plan string) ApiListConnectedSubscriptionsRequest {
+	r.plan = &plan
+	return r
+}
+
+// The &#x60;next&#x60; of the previous page.
+func (r ApiListConnectedSubscriptionsRequest) After(after string) ApiListConnectedSubscriptionsRequest {
+	r.after = &after
+	return r
+}
+
+func (r ApiListConnectedSubscriptionsRequest) Limit(limit int64) ApiListConnectedSubscriptionsRequest {
+	r.limit = &limit
+	return r
+}
+
+func (r ApiListConnectedSubscriptionsRequest) Execute() (*ListConnectedSubscriptions200Response, *http.Response, error) {
+	return r.ApiService.ListConnectedSubscriptionsExecute(r)
+}
+
+/*
+ListConnectedSubscriptions Page through every live subscription over Engage's Billing connection
+
+Requires billing:usage:read and a live cbox_billing organization grant. Every subscription that is not canceled in the production environment, with its customer, ordered by public id, for an audience Engage builds without keeping a copy. Notice facts are left out (null); read one customer for them.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param grant
+ @return ApiListConnectedSubscriptionsRequest
+*/
+func (a *ServiceConnectionsAPIService) ListConnectedSubscriptions(ctx context.Context, grant string) ApiListConnectedSubscriptionsRequest {
+	return ApiListConnectedSubscriptionsRequest{
+		ApiService: a,
+		ctx: ctx,
+		grant: grant,
+	}
+}
+
+// Execute executes the request
+//  @return ListConnectedSubscriptions200Response
+func (a *ServiceConnectionsAPIService) ListConnectedSubscriptionsExecute(r ApiListConnectedSubscriptionsRequest) (*ListConnectedSubscriptions200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ListConnectedSubscriptions200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ServiceConnectionsAPIService.ListConnectedSubscriptions")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/service-connections/{grant}/subscriptions"
+	localVarPath = strings.Replace(localVarPath, "{"+"grant"+"}", url.PathEscape(parameterValueToString(r.grant, "grant")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.environment == nil {
+		return localVarReturnValue, nil, reportError("environment is required and must be specified")
+	}
+	if strlen(*r.environment) > 190 {
+		return localVarReturnValue, nil, reportError("environment must have less than 190 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "environment", r.environment, "form", "")
+	if r.product != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "product", r.product, "form", "")
+	}
+	if r.plan != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "plan", r.plan, "form", "")
+	}
+	if r.after != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "after", r.after, "form", "")
+	}
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	} else {
+		var defaultValue int64 = 200
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
+		r.limit = &defaultValue
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 

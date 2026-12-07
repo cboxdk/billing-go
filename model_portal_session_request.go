@@ -25,14 +25,22 @@ type PortalSessionRequest struct {
 	ReturnUrl string `json:"return_url"`
 	// For an unbound token: the product whose subscription the portal manages. A product-bound token's own product is used.
 	Product NullableString `json:"product,omitempty"`
-	// The Sites website whose subscription the portal manages. The portal lists the org's other subscriptions too.
+	// The Sites website whose subscription the portal manages.
 	Reference NullableString `json:"reference,omitempty" validate:"regexp=^[A-Za-z0-9._:-]{1\\,191}$"`
+	// List every product's subscriptions on the overview and Subscriptions pages. Left out, the portal shows only the session's product and offers a link to the rest. Invoices are always the whole organization's.
+	AllProducts *bool `json:"all_products,omitempty"`
 	// Where the portal opens. `overview` (the default), `subscriptions`, `invoices` and `settings` open that page; `payment_methods` and `billing_details` open Settings at that section (the url ends in `#payment` or `#billing-details`). Send the customer here instead of keeping a billing-details or card form in the app.  `pending_payment` opens the pay page of an invoice that waits on the customer (a 3-D Secure challenge on a plan's first charge, a declined card), named by `invoice` or `subscription`. Once it is paid the page returns to `return_url` with `billing_payment=paid` and `billing_invoice={number}` added; its back link carries `billing_payment=open`. Read the invoice for the final word. 
 	Section NullableString `json:"section,omitempty"`
 	// With `pending_payment`: the invoice to pay, by id (`inv_…`) or number.
 	Invoice NullableString `json:"invoice,omitempty"`
 	// With `pending_payment`: a subscription (`sub_…`); its newest invoice still owed is paid.
 	Subscription NullableString `json:"subscription,omitempty"`
+	// Open the product's live subscription at its plan change, with this plan chosen and priced. The url is the subscription's page (`…/subscriptions/{sub_…}?plan=…&seats=…&coupon=…#plan`); the customer confirms. Refused (`422`, `code: plan_not_selectable`) without a live subscription to the session's product, or for a plan it may not move onto.
+	Plan NullableString `json:"plan,omitempty"`
+	// With `plan`, for a plan sold per user: the users to buy it for, within its range (`422 seats_out_of_range` with `min_seats`/`max_seats`; `422 seats_not_per_user` for a plan not sold per user). Defaults to the users held when the plan allows them, else its fewest.
+	Seats NullableInt64 `json:"seats,omitempty"`
+	// With `plan`: a promo code to fill in, checked against the plan in the account's currency (`422 coupon_invalid`). `seats` or `coupon` without `plan` is `422 plan_required`.
+	Coupon NullableString `json:"coupon,omitempty"`
 }
 
 type _PortalSessionRequest PortalSessionRequest
@@ -45,6 +53,8 @@ func NewPortalSessionRequest(org string, returnUrl string) *PortalSessionRequest
 	this := PortalSessionRequest{}
 	this.Org = org
 	this.ReturnUrl = returnUrl
+	var allProducts bool = false
+	this.AllProducts = &allProducts
 	return &this
 }
 
@@ -53,6 +63,8 @@ func NewPortalSessionRequest(org string, returnUrl string) *PortalSessionRequest
 // but it doesn't guarantee that properties required by API are set
 func NewPortalSessionRequestWithDefaults() *PortalSessionRequest {
 	this := PortalSessionRequest{}
+	var allProducts bool = false
+	this.AllProducts = &allProducts
 	return &this
 }
 
@@ -188,6 +200,38 @@ func (o *PortalSessionRequest) UnsetReference() {
 	o.Reference.Unset()
 }
 
+// GetAllProducts returns the AllProducts field value if set, zero value otherwise.
+func (o *PortalSessionRequest) GetAllProducts() bool {
+	if o == nil || IsNil(o.AllProducts) {
+		var ret bool
+		return ret
+	}
+	return *o.AllProducts
+}
+
+// GetAllProductsOk returns a tuple with the AllProducts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PortalSessionRequest) GetAllProductsOk() (*bool, bool) {
+	if o == nil || IsNil(o.AllProducts) {
+		return nil, false
+	}
+	return o.AllProducts, true
+}
+
+// HasAllProducts returns a boolean if a field has been set.
+func (o *PortalSessionRequest) HasAllProducts() bool {
+	if o != nil && !IsNil(o.AllProducts) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllProducts gets a reference to the given bool and assigns it to the AllProducts field.
+func (o *PortalSessionRequest) SetAllProducts(v bool) {
+	o.AllProducts = &v
+}
+
 // GetSection returns the Section field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PortalSessionRequest) GetSection() string {
 	if o == nil || IsNil(o.Section.Get()) {
@@ -314,6 +358,132 @@ func (o *PortalSessionRequest) UnsetSubscription() {
 	o.Subscription.Unset()
 }
 
+// GetPlan returns the Plan field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortalSessionRequest) GetPlan() string {
+	if o == nil || IsNil(o.Plan.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Plan.Get()
+}
+
+// GetPlanOk returns a tuple with the Plan field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalSessionRequest) GetPlanOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Plan.Get(), o.Plan.IsSet()
+}
+
+// HasPlan returns a boolean if a field has been set.
+func (o *PortalSessionRequest) HasPlan() bool {
+	if o != nil && o.Plan.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPlan gets a reference to the given NullableString and assigns it to the Plan field.
+func (o *PortalSessionRequest) SetPlan(v string) {
+	o.Plan.Set(&v)
+}
+// SetPlanNil sets the value for Plan to be an explicit nil
+func (o *PortalSessionRequest) SetPlanNil() {
+	o.Plan.Set(nil)
+}
+
+// UnsetPlan ensures that no value is present for Plan, not even an explicit nil
+func (o *PortalSessionRequest) UnsetPlan() {
+	o.Plan.Unset()
+}
+
+// GetSeats returns the Seats field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortalSessionRequest) GetSeats() int64 {
+	if o == nil || IsNil(o.Seats.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.Seats.Get()
+}
+
+// GetSeatsOk returns a tuple with the Seats field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalSessionRequest) GetSeatsOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Seats.Get(), o.Seats.IsSet()
+}
+
+// HasSeats returns a boolean if a field has been set.
+func (o *PortalSessionRequest) HasSeats() bool {
+	if o != nil && o.Seats.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSeats gets a reference to the given NullableInt64 and assigns it to the Seats field.
+func (o *PortalSessionRequest) SetSeats(v int64) {
+	o.Seats.Set(&v)
+}
+// SetSeatsNil sets the value for Seats to be an explicit nil
+func (o *PortalSessionRequest) SetSeatsNil() {
+	o.Seats.Set(nil)
+}
+
+// UnsetSeats ensures that no value is present for Seats, not even an explicit nil
+func (o *PortalSessionRequest) UnsetSeats() {
+	o.Seats.Unset()
+}
+
+// GetCoupon returns the Coupon field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortalSessionRequest) GetCoupon() string {
+	if o == nil || IsNil(o.Coupon.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Coupon.Get()
+}
+
+// GetCouponOk returns a tuple with the Coupon field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalSessionRequest) GetCouponOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Coupon.Get(), o.Coupon.IsSet()
+}
+
+// HasCoupon returns a boolean if a field has been set.
+func (o *PortalSessionRequest) HasCoupon() bool {
+	if o != nil && o.Coupon.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCoupon gets a reference to the given NullableString and assigns it to the Coupon field.
+func (o *PortalSessionRequest) SetCoupon(v string) {
+	o.Coupon.Set(&v)
+}
+// SetCouponNil sets the value for Coupon to be an explicit nil
+func (o *PortalSessionRequest) SetCouponNil() {
+	o.Coupon.Set(nil)
+}
+
+// UnsetCoupon ensures that no value is present for Coupon, not even an explicit nil
+func (o *PortalSessionRequest) UnsetCoupon() {
+	o.Coupon.Unset()
+}
+
 func (o PortalSessionRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -332,6 +502,9 @@ func (o PortalSessionRequest) ToMap() (map[string]interface{}, error) {
 	if o.Reference.IsSet() {
 		toSerialize["reference"] = o.Reference.Get()
 	}
+	if !IsNil(o.AllProducts) {
+		toSerialize["all_products"] = o.AllProducts
+	}
 	if o.Section.IsSet() {
 		toSerialize["section"] = o.Section.Get()
 	}
@@ -340,6 +513,15 @@ func (o PortalSessionRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Subscription.IsSet() {
 		toSerialize["subscription"] = o.Subscription.Get()
+	}
+	if o.Plan.IsSet() {
+		toSerialize["plan"] = o.Plan.Get()
+	}
+	if o.Seats.IsSet() {
+		toSerialize["seats"] = o.Seats.Get()
+	}
+	if o.Coupon.IsSet() {
+		toSerialize["coupon"] = o.Coupon.Get()
 	}
 	return toSerialize, nil
 }

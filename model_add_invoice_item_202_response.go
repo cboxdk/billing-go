@@ -22,7 +22,7 @@ var _ MappedNullable = &AddInvoiceItem202Response{}
 // AddInvoiceItem202Response struct for AddInvoiceItem202Response
 type AddInvoiceItem202Response struct {
 	Status string `json:"status"`
-	// The approval request's public id (`apr_…`).
+	// The approval request's public id (`blapr_…`).
 	Approval string `json:"approval"`
 }
 

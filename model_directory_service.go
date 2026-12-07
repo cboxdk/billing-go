@@ -21,6 +21,8 @@ var _ MappedNullable = &DirectoryService{}
 
 // DirectoryService struct for DirectoryService
 type DirectoryService struct {
+	// Policy only. The texts the signup asks the person to accept before admission, terms first: once the product has terms of its own published, they and the data processing agreement in force. Empty while it has none. Link each `url` and send the `version`s back as `accepted_terms` on admit.
+	Terms []DirectoryServiceTermsInner `json:"terms,omitempty"`
 	Kind *string `json:"kind,omitempty"`
 	// Immutable grant scope. Services require organization. Personal feature access also requires actor context when checking entitlements.
 	Scope *string `json:"scope,omitempty"`
@@ -83,6 +85,38 @@ func NewDirectoryServiceWithDefaults() *DirectoryService {
 	var countryCollection string = "optional"
 	this.CountryCollection = &countryCollection
 	return &this
+}
+
+// GetTerms returns the Terms field value if set, zero value otherwise.
+func (o *DirectoryService) GetTerms() []DirectoryServiceTermsInner {
+	if o == nil || IsNil(o.Terms) {
+		var ret []DirectoryServiceTermsInner
+		return ret
+	}
+	return o.Terms
+}
+
+// GetTermsOk returns a tuple with the Terms field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DirectoryService) GetTermsOk() ([]DirectoryServiceTermsInner, bool) {
+	if o == nil || IsNil(o.Terms) {
+		return nil, false
+	}
+	return o.Terms, true
+}
+
+// HasTerms returns a boolean if a field has been set.
+func (o *DirectoryService) HasTerms() bool {
+	if o != nil && !IsNil(o.Terms) {
+		return true
+	}
+
+	return false
+}
+
+// SetTerms gets a reference to the given []DirectoryServiceTermsInner and assigns it to the Terms field.
+func (o *DirectoryService) SetTerms(v []DirectoryServiceTermsInner) {
+	o.Terms = v
 }
 
 // GetKind returns the Kind field value if set, zero value otherwise.
@@ -591,6 +625,9 @@ func (o DirectoryService) MarshalJSON() ([]byte, error) {
 
 func (o DirectoryService) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Terms) {
+		toSerialize["terms"] = o.Terms
+	}
 	if !IsNil(o.Kind) {
 		toSerialize["kind"] = o.Kind
 	}

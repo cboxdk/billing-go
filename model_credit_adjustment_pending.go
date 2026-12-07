@@ -22,7 +22,7 @@ var _ MappedNullable = &CreditAdjustmentPending{}
 // CreditAdjustmentPending struct for CreditAdjustmentPending
 type CreditAdjustmentPending struct {
 	Status string `json:"status"`
-	// The approval request an operator decides in the console (`apr_…`).
+	// The approval request an operator decides in the console (`blapr_…`).
 	Approval string `json:"approval"`
 }
 

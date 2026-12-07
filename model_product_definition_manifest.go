@@ -21,6 +21,7 @@ var _ MappedNullable = &ProductDefinitionManifest{}
 // ProductDefinitionManifest struct for ProductDefinitionManifest
 type ProductDefinitionManifest struct {
 	Version string `json:"version"`
+	SubscriptionReference NullableSubscriptionReferenceDimension `json:"subscription_reference,omitempty"`
 	Features []ProductDefinitionManifestFeaturesInner `json:"features"`
 	Meters []ProductDefinitionManifestMetersInner `json:"meters"`
 	AdditionalProperties map[string]interface{}
@@ -70,6 +71,48 @@ func (o *ProductDefinitionManifest) GetVersionOk() (*string, bool) {
 // SetVersion sets field value
 func (o *ProductDefinitionManifest) SetVersion(v string) {
 	o.Version = v
+}
+
+// GetSubscriptionReference returns the SubscriptionReference field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ProductDefinitionManifest) GetSubscriptionReference() SubscriptionReferenceDimension {
+	if o == nil || IsNil(o.SubscriptionReference.Get()) {
+		var ret SubscriptionReferenceDimension
+		return ret
+	}
+	return *o.SubscriptionReference.Get()
+}
+
+// GetSubscriptionReferenceOk returns a tuple with the SubscriptionReference field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ProductDefinitionManifest) GetSubscriptionReferenceOk() (*SubscriptionReferenceDimension, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SubscriptionReference.Get(), o.SubscriptionReference.IsSet()
+}
+
+// HasSubscriptionReference returns a boolean if a field has been set.
+func (o *ProductDefinitionManifest) HasSubscriptionReference() bool {
+	if o != nil && o.SubscriptionReference.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSubscriptionReference gets a reference to the given NullableSubscriptionReferenceDimension and assigns it to the SubscriptionReference field.
+func (o *ProductDefinitionManifest) SetSubscriptionReference(v SubscriptionReferenceDimension) {
+	o.SubscriptionReference.Set(&v)
+}
+// SetSubscriptionReferenceNil sets the value for SubscriptionReference to be an explicit nil
+func (o *ProductDefinitionManifest) SetSubscriptionReferenceNil() {
+	o.SubscriptionReference.Set(nil)
+}
+
+// UnsetSubscriptionReference ensures that no value is present for SubscriptionReference, not even an explicit nil
+func (o *ProductDefinitionManifest) UnsetSubscriptionReference() {
+	o.SubscriptionReference.Unset()
 }
 
 // GetFeatures returns the Features field value
@@ -131,6 +174,9 @@ func (o ProductDefinitionManifest) MarshalJSON() ([]byte, error) {
 func (o ProductDefinitionManifest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["version"] = o.Version
+	if o.SubscriptionReference.IsSet() {
+		toSerialize["subscription_reference"] = o.SubscriptionReference.Get()
+	}
 	toSerialize["features"] = o.Features
 	toSerialize["meters"] = o.Meters
 
@@ -179,6 +225,7 @@ func (o *ProductDefinitionManifest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "version")
+		delete(additionalProperties, "subscription_reference")
 		delete(additionalProperties, "features")
 		delete(additionalProperties, "meters")
 		o.AdditionalProperties = additionalProperties

@@ -891,6 +891,130 @@ func (a *ProductAccessAPIService) AccessRedeemExecute(r ApiAccessRedeemRequest) 
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiAccessRemoveEntryRequest struct {
+	ctx context.Context
+	ApiService *ProductAccessAPIService
+	program string
+	accessRemoveEntryRequest *AccessRemoveEntryRequest
+	idempotencyKey *string
+}
+
+func (r ApiAccessRemoveEntryRequest) AccessRemoveEntryRequest(accessRemoveEntryRequest AccessRemoveEntryRequest) ApiAccessRemoveEntryRequest {
+	r.accessRemoveEntryRequest = &accessRemoveEntryRequest
+	return r
+}
+
+// Used when reference is absent from the body.
+func (r ApiAccessRemoveEntryRequest) IdempotencyKey(idempotencyKey string) ApiAccessRemoveEntryRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiAccessRemoveEntryRequest) Execute() (*AccessRemoveEntry200Response, *http.Response, error) {
+	return r.ApiService.AccessRemoveEntryExecute(r)
+}
+
+/*
+AccessRemoveEntry Remove someone from the waitlist
+
+Takes a person who is still waiting (or picked in a saved selection) off the waitlist, as they can themselves: someone who got in another way, a duplicate, or a test. An invited or admitted place is refused; revoke the invitation or the grant instead. Removing a place already removed answers the same. Every action requires a durable reference in the body or Idempotency-Key header; repeat the identical request to retry safely.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param program The programme's public id (`acp_…`), in the token’s environment and optional product binding. A row number is a 404.
+ @return ApiAccessRemoveEntryRequest
+*/
+func (a *ProductAccessAPIService) AccessRemoveEntry(ctx context.Context, program string) ApiAccessRemoveEntryRequest {
+	return ApiAccessRemoveEntryRequest{
+		ApiService: a,
+		ctx: ctx,
+		program: program,
+	}
+}
+
+// Execute executes the request
+//  @return AccessRemoveEntry200Response
+func (a *ProductAccessAPIService) AccessRemoveEntryExecute(r ApiAccessRemoveEntryRequest) (*AccessRemoveEntry200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *AccessRemoveEntry200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ProductAccessAPIService.AccessRemoveEntry")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/access/programs/{program}/remove-entry"
+	localVarPath = strings.Replace(localVarPath, "{"+"program"+"}", url.PathEscape(parameterValueToString(r.program, "program")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.accessRemoveEntryRequest == nil {
+		return localVarReturnValue, nil, reportError("accessRemoveEntryRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.accessRemoveEntryRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiAccessRestoreGrantRequest struct {
 	ctx context.Context
 	ApiService *ProductAccessAPIService
@@ -1622,6 +1746,154 @@ func (a *ProductAccessAPIService) AdmitServiceOrganizationExecute(r ApiAdmitServ
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
+			var v ErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v RateLimitErrorBody
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiAdmitServiceOrganizationAsServiceRequest struct {
+	ctx context.Context
+	ApiService *ProductAccessAPIService
+	service string
+	idempotencyKey *string
+	admitServiceOrganizationAsServiceRequest *AdmitServiceOrganizationAsServiceRequest
+}
+
+func (r ApiAdmitServiceOrganizationAsServiceRequest) IdempotencyKey(idempotencyKey string) ApiAdmitServiceOrganizationAsServiceRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiAdmitServiceOrganizationAsServiceRequest) AdmitServiceOrganizationAsServiceRequest(admitServiceOrganizationAsServiceRequest AdmitServiceOrganizationAsServiceRequest) ApiAdmitServiceOrganizationAsServiceRequest {
+	r.admitServiceOrganizationAsServiceRequest = &admitServiceOrganizationAsServiceRequest
+	return r
+}
+
+func (r ApiAdmitServiceOrganizationAsServiceRequest) Execute() (*AdmitServiceOrganizationAsService200Response, *http.Response, error) {
+	return r.ApiService.AdmitServiceOrganizationAsServiceExecute(r)
+}
+
+/*
+AdmitServiceOrganizationAsService Admit an existing organization under the service's open policy, with no person
+
+The service's own backend only, with a token bound to the service's product. Admits an organization Billing already has, while the programme's mode is open. It never admits under waitlist, invite_only or paused, an unknown, suspended or erased organization, one an override denies, or one whose grant an operator revoked. The grant is the organization's, recorded with the calling credential as its subject and in the audit trail. No person, invitation, offer, subscription or charge. An organization already admitted answers allowed and nothing is written.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param service
+ @return ApiAdmitServiceOrganizationAsServiceRequest
+*/
+func (a *ProductAccessAPIService) AdmitServiceOrganizationAsService(ctx context.Context, service string) ApiAdmitServiceOrganizationAsServiceRequest {
+	return ApiAdmitServiceOrganizationAsServiceRequest{
+		ApiService: a,
+		ctx: ctx,
+		service: service,
+	}
+}
+
+// Execute executes the request
+//  @return AdmitServiceOrganizationAsService200Response
+func (a *ProductAccessAPIService) AdmitServiceOrganizationAsServiceExecute(r ApiAdmitServiceOrganizationAsServiceRequest) (*AdmitServiceOrganizationAsService200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *AdmitServiceOrganizationAsService200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ProductAccessAPIService.AdmitServiceOrganizationAsService")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/access/services/{service}/admit-organization"
+	localVarPath = strings.Replace(localVarPath, "{"+"service"+"}", url.PathEscape(parameterValueToString(r.service, "service")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.idempotencyKey == nil {
+		return localVarReturnValue, nil, reportError("idempotencyKey is required and must be specified")
+	}
+	if strlen(*r.idempotencyKey) > 255 {
+		return localVarReturnValue, nil, reportError("idempotencyKey must have less than 255 elements")
+	}
+	if r.admitServiceOrganizationAsServiceRequest == nil {
+		return localVarReturnValue, nil, reportError("admitServiceOrganizationAsServiceRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	// body params
+	localVarPostBody = r.admitServiceOrganizationAsServiceRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
 			var v ErrorBody
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

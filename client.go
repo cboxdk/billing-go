@@ -111,6 +111,8 @@ type APIClient struct {
 
 	ServiceConnectionsAPI *ServiceConnectionsAPIService
 
+	SponsoredCapacityAPI *SponsoredCapacityAPIService
+
 	SubscriptionsAPI *SubscriptionsAPIService
 
 	TaxReturnsAPI *TaxReturnsAPIService
@@ -169,6 +171,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.SeatsAPI = (*SeatsAPIService)(&c.common)
 	c.SellersAPI = (*SellersAPIService)(&c.common)
 	c.ServiceConnectionsAPI = (*ServiceConnectionsAPIService)(&c.common)
+	c.SponsoredCapacityAPI = (*SponsoredCapacityAPIService)(&c.common)
 	c.SubscriptionsAPI = (*SubscriptionsAPIService)(&c.common)
 	c.TaxReturnsAPI = (*TaxReturnsAPIService)(&c.common)
 	c.TestModeAPI = (*TestModeAPIService)(&c.common)

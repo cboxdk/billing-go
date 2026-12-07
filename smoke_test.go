@@ -5,8 +5,10 @@ package cboxbilling_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
+	"reflect"
 	"testing"
 
 	cboxbilling "github.com/cboxdk/billing-go"
@@ -113,5 +115,43 @@ func TestPaginateFollowsNextCursorAcrossPages(t *testing.T) {
 
 	if seen != 3 || len(cursors) != 3 || cursors[0] != "" || cursors[1] != "eyJrIjo0Mn0" || cursors[2] != "eyJrIjo0Mn0" {
 		t.Fatalf("unexpected pagination: seen=%d cursors=%v", seen, cursors)
+	}
+}
+
+func TestHandoverReceiptsPreserveCompletedAndRefusedOutcomes(t *testing.T) {
+	data, err := os.ReadFile("../fixtures/subscription-handovers.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixtures map[string][]json.RawMessage
+	if err := json.Unmarshal(data, &fixtures); err != nil {
+		t.Fatal(err)
+	}
+	for group, wires := range fixtures {
+		for _, wire := range wires {
+			models := []any{&cboxbilling.SubscriptionHandover{}}
+			if group == "requests" {
+				models = []any{&cboxbilling.PrepareSubscriptionHandoverRequest{}, &cboxbilling.AbortSubscriptionHandoverRequest{}}
+			}
+			for _, result := range models {
+				if err := json.Unmarshal(wire, result); err != nil {
+					t.Fatal(err)
+				}
+				encoded, err := json.Marshal(result)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var expected, actual any
+				if err := json.Unmarshal(wire, &expected); err != nil {
+					t.Fatal(err)
+				}
+				if err := json.Unmarshal(encoded, &actual); err != nil {
+					t.Fatal(err)
+				}
+				if !reflect.DeepEqual(expected, actual) {
+					t.Fatalf("receipt changed: got %s, want %s", encoded, wire)
+				}
+			}
+		}
 	}
 }

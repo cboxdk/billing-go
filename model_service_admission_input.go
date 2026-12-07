@@ -30,6 +30,11 @@ type ServiceAdmissionInput struct {
 	Reference string `json:"reference"`
 	// Cbox ID's email_verified claim. False is admitted only on a usable invitation sent to this exact address (trimmed, case-insensitive); anything else answers 422 on email.
 	EmailVerified *bool `json:"email_verified,omitempty"`
+	AcceptedTerms NullableServiceAdmissionInputAcceptedTerms `json:"accepted_terms,omitempty"`
+	// The IP the person accepted the terms from, as the service saw it. Kept with the acceptance.
+	Ip NullableString `json:"ip,omitempty"`
+	// The browser the person accepted the terms in, as the service saw it. Kept with the acceptance.
+	UserAgent NullableString `json:"user_agent,omitempty"`
 }
 
 type _ServiceAdmissionInput ServiceAdmissionInput
@@ -296,6 +301,132 @@ func (o *ServiceAdmissionInput) SetEmailVerified(v bool) {
 	o.EmailVerified = &v
 }
 
+// GetAcceptedTerms returns the AcceptedTerms field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ServiceAdmissionInput) GetAcceptedTerms() ServiceAdmissionInputAcceptedTerms {
+	if o == nil || IsNil(o.AcceptedTerms.Get()) {
+		var ret ServiceAdmissionInputAcceptedTerms
+		return ret
+	}
+	return *o.AcceptedTerms.Get()
+}
+
+// GetAcceptedTermsOk returns a tuple with the AcceptedTerms field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ServiceAdmissionInput) GetAcceptedTermsOk() (*ServiceAdmissionInputAcceptedTerms, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AcceptedTerms.Get(), o.AcceptedTerms.IsSet()
+}
+
+// HasAcceptedTerms returns a boolean if a field has been set.
+func (o *ServiceAdmissionInput) HasAcceptedTerms() bool {
+	if o != nil && o.AcceptedTerms.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAcceptedTerms gets a reference to the given NullableServiceAdmissionInputAcceptedTerms and assigns it to the AcceptedTerms field.
+func (o *ServiceAdmissionInput) SetAcceptedTerms(v ServiceAdmissionInputAcceptedTerms) {
+	o.AcceptedTerms.Set(&v)
+}
+// SetAcceptedTermsNil sets the value for AcceptedTerms to be an explicit nil
+func (o *ServiceAdmissionInput) SetAcceptedTermsNil() {
+	o.AcceptedTerms.Set(nil)
+}
+
+// UnsetAcceptedTerms ensures that no value is present for AcceptedTerms, not even an explicit nil
+func (o *ServiceAdmissionInput) UnsetAcceptedTerms() {
+	o.AcceptedTerms.Unset()
+}
+
+// GetIp returns the Ip field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ServiceAdmissionInput) GetIp() string {
+	if o == nil || IsNil(o.Ip.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Ip.Get()
+}
+
+// GetIpOk returns a tuple with the Ip field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ServiceAdmissionInput) GetIpOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ip.Get(), o.Ip.IsSet()
+}
+
+// HasIp returns a boolean if a field has been set.
+func (o *ServiceAdmissionInput) HasIp() bool {
+	if o != nil && o.Ip.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIp gets a reference to the given NullableString and assigns it to the Ip field.
+func (o *ServiceAdmissionInput) SetIp(v string) {
+	o.Ip.Set(&v)
+}
+// SetIpNil sets the value for Ip to be an explicit nil
+func (o *ServiceAdmissionInput) SetIpNil() {
+	o.Ip.Set(nil)
+}
+
+// UnsetIp ensures that no value is present for Ip, not even an explicit nil
+func (o *ServiceAdmissionInput) UnsetIp() {
+	o.Ip.Unset()
+}
+
+// GetUserAgent returns the UserAgent field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ServiceAdmissionInput) GetUserAgent() string {
+	if o == nil || IsNil(o.UserAgent.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.UserAgent.Get()
+}
+
+// GetUserAgentOk returns a tuple with the UserAgent field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ServiceAdmissionInput) GetUserAgentOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.UserAgent.Get(), o.UserAgent.IsSet()
+}
+
+// HasUserAgent returns a boolean if a field has been set.
+func (o *ServiceAdmissionInput) HasUserAgent() bool {
+	if o != nil && o.UserAgent.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetUserAgent gets a reference to the given NullableString and assigns it to the UserAgent field.
+func (o *ServiceAdmissionInput) SetUserAgent(v string) {
+	o.UserAgent.Set(&v)
+}
+// SetUserAgentNil sets the value for UserAgent to be an explicit nil
+func (o *ServiceAdmissionInput) SetUserAgentNil() {
+	o.UserAgent.Set(nil)
+}
+
+// UnsetUserAgent ensures that no value is present for UserAgent, not even an explicit nil
+func (o *ServiceAdmissionInput) UnsetUserAgent() {
+	o.UserAgent.Unset()
+}
+
 func (o ServiceAdmissionInput) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -319,6 +450,15 @@ func (o ServiceAdmissionInput) ToMap() (map[string]interface{}, error) {
 	toSerialize["reference"] = o.Reference
 	if !IsNil(o.EmailVerified) {
 		toSerialize["email_verified"] = o.EmailVerified
+	}
+	if o.AcceptedTerms.IsSet() {
+		toSerialize["accepted_terms"] = o.AcceptedTerms.Get()
+	}
+	if o.Ip.IsSet() {
+		toSerialize["ip"] = o.Ip.Get()
+	}
+	if o.UserAgent.IsSet() {
+		toSerialize["user_agent"] = o.UserAgent.Get()
 	}
 	return toSerialize, nil
 }

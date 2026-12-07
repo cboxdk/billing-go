@@ -317,8 +317,9 @@ func (r ApiGetTaxReturnRequest) Execute() (*PrepareTaxReturn200Response, *http.R
 /*
 GetTaxReturn A VAT return with its boxes (operator)
 
-The boxes with their amounts in minor units of DKK (VAT for `salgsmoms` and `oss`, the
-sales value for the others), the corrections carried from closed periods, the boxes
+The boxes with their amounts in minor units of DKK (VAT for `sales_vat`, `margin_scheme`
+and `oss`, the sales value for the others; `margin_scheme` is the VAT on the margin of
+margin scheme sales, which goes in salgsmoms on SKAT's form), the corrections carried from closed periods, the boxes
 Billing cannot fill (`not_from_billing`: purchase VAT comes from the accounting system),
 and what keeps it from closing. A closed return carries its SHA-256 seal and whether it
 still matches.
@@ -468,7 +469,7 @@ ListTaxReturnLines The documents behind a return's boxes (operator)
 One line per document and box, as the document stored it at issue: signed (a credit note
 is negative), in its own currency and in DKK at the rate it stored. `box=outside` lists
 what the documents carried that is not on the Danish return, with the reason. A line in
-`rubrik_c` whose VAT is paid elsewhere (OSS, another country) carries the reason too.
+`other_sales_without_vat` whose VAT is paid elsewhere (OSS, another country) carries the reason too.
 
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().

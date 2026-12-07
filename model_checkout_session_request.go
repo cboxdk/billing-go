@@ -31,8 +31,14 @@ type CheckoutSessionRequest struct {
 	Currency *string `json:"currency,omitempty"`
 	ReturnUrl string `json:"return_url"`
 	Coupon NullableString `json:"coupon,omitempty"`
-	// External reference within the organization. Carried to the subscription when a plan is present and to each one-off purchase; correlation only, not an idempotency key.
+	// With a plan: how many base seats to buy. Left out, the plan's `min_seats` (else 1). A count outside the plan's `min_seats`–`max_seats` is `422 { code: seats_out_of_range, min_seats, max_seats }`. The page prices the plan for this count.
+	Seats NullableInt64 `json:"seats,omitempty"`
+	// Where the page's \"Back to {product}\" link goes when the customer leaves without paying. Left out, no back link.
+	CancelUrl NullableString `json:"cancel_url,omitempty"`
+	// External reference within the organization. Carried to the subscription when a plan is present and to each one-off purchase; correlation only, not an idempotency key. With a plan whose product declares its reference dimension required, `422 reference_required` without it.
 	Reference NullableString `json:"reference,omitempty" validate:"regexp=^[A-Za-z0-9._:-]{1\\,191}$"`
+	// With a plan: the reference's name, recorded for the plan's product as `PUT /subscription-references/{org}/{reference}` records it. Needs `reference`.
+	ReferenceName NullableString `json:"reference_name,omitempty"`
 }
 
 type _CheckoutSessionRequest CheckoutSessionRequest
@@ -274,6 +280,90 @@ func (o *CheckoutSessionRequest) UnsetCoupon() {
 	o.Coupon.Unset()
 }
 
+// GetSeats returns the Seats field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CheckoutSessionRequest) GetSeats() int64 {
+	if o == nil || IsNil(o.Seats.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.Seats.Get()
+}
+
+// GetSeatsOk returns a tuple with the Seats field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CheckoutSessionRequest) GetSeatsOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Seats.Get(), o.Seats.IsSet()
+}
+
+// HasSeats returns a boolean if a field has been set.
+func (o *CheckoutSessionRequest) HasSeats() bool {
+	if o != nil && o.Seats.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSeats gets a reference to the given NullableInt64 and assigns it to the Seats field.
+func (o *CheckoutSessionRequest) SetSeats(v int64) {
+	o.Seats.Set(&v)
+}
+// SetSeatsNil sets the value for Seats to be an explicit nil
+func (o *CheckoutSessionRequest) SetSeatsNil() {
+	o.Seats.Set(nil)
+}
+
+// UnsetSeats ensures that no value is present for Seats, not even an explicit nil
+func (o *CheckoutSessionRequest) UnsetSeats() {
+	o.Seats.Unset()
+}
+
+// GetCancelUrl returns the CancelUrl field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CheckoutSessionRequest) GetCancelUrl() string {
+	if o == nil || IsNil(o.CancelUrl.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.CancelUrl.Get()
+}
+
+// GetCancelUrlOk returns a tuple with the CancelUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CheckoutSessionRequest) GetCancelUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CancelUrl.Get(), o.CancelUrl.IsSet()
+}
+
+// HasCancelUrl returns a boolean if a field has been set.
+func (o *CheckoutSessionRequest) HasCancelUrl() bool {
+	if o != nil && o.CancelUrl.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCancelUrl gets a reference to the given NullableString and assigns it to the CancelUrl field.
+func (o *CheckoutSessionRequest) SetCancelUrl(v string) {
+	o.CancelUrl.Set(&v)
+}
+// SetCancelUrlNil sets the value for CancelUrl to be an explicit nil
+func (o *CheckoutSessionRequest) SetCancelUrlNil() {
+	o.CancelUrl.Set(nil)
+}
+
+// UnsetCancelUrl ensures that no value is present for CancelUrl, not even an explicit nil
+func (o *CheckoutSessionRequest) UnsetCancelUrl() {
+	o.CancelUrl.Unset()
+}
+
 // GetReference returns the Reference field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *CheckoutSessionRequest) GetReference() string {
 	if o == nil || IsNil(o.Reference.Get()) {
@@ -316,6 +406,48 @@ func (o *CheckoutSessionRequest) UnsetReference() {
 	o.Reference.Unset()
 }
 
+// GetReferenceName returns the ReferenceName field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CheckoutSessionRequest) GetReferenceName() string {
+	if o == nil || IsNil(o.ReferenceName.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ReferenceName.Get()
+}
+
+// GetReferenceNameOk returns a tuple with the ReferenceName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CheckoutSessionRequest) GetReferenceNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ReferenceName.Get(), o.ReferenceName.IsSet()
+}
+
+// HasReferenceName returns a boolean if a field has been set.
+func (o *CheckoutSessionRequest) HasReferenceName() bool {
+	if o != nil && o.ReferenceName.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetReferenceName gets a reference to the given NullableString and assigns it to the ReferenceName field.
+func (o *CheckoutSessionRequest) SetReferenceName(v string) {
+	o.ReferenceName.Set(&v)
+}
+// SetReferenceNameNil sets the value for ReferenceName to be an explicit nil
+func (o *CheckoutSessionRequest) SetReferenceNameNil() {
+	o.ReferenceName.Set(nil)
+}
+
+// UnsetReferenceName ensures that no value is present for ReferenceName, not even an explicit nil
+func (o *CheckoutSessionRequest) UnsetReferenceName() {
+	o.ReferenceName.Unset()
+}
+
 func (o CheckoutSessionRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -343,8 +475,17 @@ func (o CheckoutSessionRequest) ToMap() (map[string]interface{}, error) {
 	if o.Coupon.IsSet() {
 		toSerialize["coupon"] = o.Coupon.Get()
 	}
+	if o.Seats.IsSet() {
+		toSerialize["seats"] = o.Seats.Get()
+	}
+	if o.CancelUrl.IsSet() {
+		toSerialize["cancel_url"] = o.CancelUrl.Get()
+	}
 	if o.Reference.IsSet() {
 		toSerialize["reference"] = o.Reference.Get()
+	}
+	if o.ReferenceName.IsSet() {
+		toSerialize["reference_name"] = o.ReferenceName.Get()
 	}
 	return toSerialize, nil
 }
